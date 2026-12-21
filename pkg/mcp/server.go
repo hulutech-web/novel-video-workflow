@@ -2,78 +2,41 @@ package mcp
 
 import (
 	"context"
-	"os"
-	"novel-video-workflow/pkg/workflow"
 
 	mcp_server "github.com/mark3labs/mcp-go/server"
-
 	"go.uber.org/zap"
 )
 
+// Server 封装 MCP 服务器（stdio 模式），当前只暴露新工作流工具。
 type Server struct {
-	server    *mcp_server.MCPServer
-	processor *workflow.Processor
-	logger    *zap.Logger
-	handler   *Handler
+	server  *mcp_server.MCPServer
+	logger  *zap.Logger
+	handler *Handler
 }
 
-func NewServer(processor *workflow.Processor, logger *zap.Logger) (*Server, error) {
-	return NewServerWithGlobalStyle(processor, logger, "")
-}
-
-func NewServerWithGlobalStyle(processor *workflow.Processor, logger *zap.Logger, globalStyle string) (*Server, error) {
-	var s *Server
-	
-	// 检查是否在MCP环境中运行（通过环境变量判断）
-	if os.Getenv("MCP_STDIO_MODE") == "true" {
-		// 创建新的MCP服务器，使用标准输入输出
-		mcpServer := mcp_server.NewMCPServer(
-			"novel-video-workflow-server",
-			"1.0.0",
-			mcp_server.WithToolCapabilities(true),
-			mcp_server.WithRecovery(),
-		)
-		
-		s = &Server{
-			server:    mcpServer,
-			processor: processor,
-			logger:    logger,
-		}
-		
-		// 创建 Handler 实例
-		s.handler = NewHandler(s.server, processor, logger, globalStyle)
-		
-		// 注册所有工具到MCP服务器
-		s.handler.RegisterTools()
-		
-		return s, nil
-	} else {
-		// 为Ollama Desktop或其他外部工具提供HTTP风格的MCP模拟
-		mcpServer := mcp_server.NewMCPServer(
-			"novel-video-workflow-server",
-			"1.0.0",
-			mcp_server.WithToolCapabilities(true),
-			mcp_server.WithRecovery(),
-		)
-		
-		s = &Server{
-			server:    mcpServer,
-			processor: processor,
-			logger:    logger,
-		}
-		
-		// 创建 Handler 实例
-		s.handler = NewHandler(s.server, processor, logger, globalStyle)
-		
-		// 注册所有工具到MCP服务器
-		s.handler.RegisterTools()
-		
-		return s, nil
+// NewServer 创建 MCP 服务器并注册工具
+func NewServer(logger *zap.Logger) (*Server, error) {
+	if logger == nil {
+		logger = zap.NewNop()
 	}
+	mcpServer := mcp_server.NewMCPServer(
+		"novel-video-workflow-server",
+		"2.0.0",
+		mcp_server.WithToolCapabilities(true),
+		mcp_server.WithRecovery(),
+	)
+
+	s := &Server{
+		server: mcpServer,
+		logger: logger,
+	}
+	s.handler = NewHandler(s.server, logger)
+	s.handler.RegisterTools()
+	return s, nil
 }
 
+// Start 以 stdio 模式启动 MCP 服务
 func (s *Server) Start(ctx context.Context) error {
-	// 启动MCP服务器，使用标准输入输出
 	if err := mcp_server.ServeStdio(s.server); err != nil {
 		s.logger.Error("Failed to start MCP server", zap.Error(err))
 		return err
@@ -81,16 +44,12 @@ func (s *Server) Start(ctx context.Context) error {
 	return nil
 }
 
+// GetToolNames 返回已注册的工具名
 func (s *Server) GetToolNames() []string {
 	return s.handler.GetToolNames()
 }
 
-// GetHandler 返回处理器，用于直接调用工具（用于测试和内部调用）
+// GetHandler 返回工具处理器
 func (s *Server) GetHandler() *Handler {
 	return s.handler
-}
-
-// GetProcessor 返回工作流处理器
-func (s *Server) GetProcessor() *workflow.Processor {
-	return s.processor
 }

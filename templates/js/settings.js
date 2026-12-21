@@ -1,271 +1,99 @@
-// 设置相关功能函数
+// 系统设置：只读展示当前生效的 config.yaml 配置（新工作流）
+// 修改配置请直接编辑 config.yaml，重新运行任务时会重新加载，无需重启 Web 服务。
 
-// 加载风格模板
-function loadStyleTemplates() {
-    fetch('/api/prompt-templates')
-        .then(response => response.json())
-        .then(templates => {
-            const selectElement = document.getElementById('styleTemplateSelect');
-            if (!selectElement) return;
-            
-            // 清空现有选项（除了默认选项）
-            selectElement.innerHTML = '<option value="">默认风格</option>';
-            
-            // 添加模板选项
-            templates.forEach(template => {
-                const option = document.createElement('option');
-                option.value = template.ID;
-                option.textContent = template.name + ' - ' + template.description;
-                selectElement.appendChild(option);
-            });
-        })
-        .catch(error => {
-            console.error('加载风格模板失败:', error);
-            // 即使加载失败也不显示错误，只是使用默认选项
-        });
+function settingsKV(label, value, mono) {
+    const val = (value === undefined || value === null || value === '') ? '—' : String(value);
+    return '<div class="flex justify-between gap-3 py-1.5 border-b border-white border-opacity-10 last:border-0">' +
+        '<span class="text-xs text-gray-400 whitespace-nowrap">' + escapeHtml(label) + '</span>' +
+        '<span class="text-xs text-gray-100 text-right break-all ' + (mono ? 'font-mono' : '') + '">' + escapeHtml(val) + '</span>' +
+        '</div>';
 }
 
-// 保存风格设置
-function saveStyleSetting() {
-    const selectElement = document.getElementById('styleTemplateSelect');
-    if (!selectElement) return;
-    
-    console.log(selectElement.value)
-    const selectedTemplateId = selectElement.value;
-    
-    // 确保选择了一个有效的模板
-    if (!selectedTemplateId) {
-        alert('请选择一个风格模板');
-        return;
-    }
-    
-    // 将设置保存到localStorage
-    localStorage.setItem('selectedStyleTemplateId', selectedTemplateId);
-    
-    // 发送请求到后端保存设置
-    fetch('/api/settings', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            setting_type: 'style_template',
-            setting_value: selectedTemplateId
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.status === 'success') {
-            alert('风格设置已保存');
-        } else {
-            alert('保存设置失败: ' + data.message);
-        }
-    })
-    .catch(error => {
-        console.error('保存风格设置失败:', error);
-        alert('保存设置失败: ' + error.message);
-    });
+function settingsCard(title, icon, bodyHTML) {
+    return '<div class="glass-effect rounded-xl p-4 border border-white border-opacity-10">' +
+        '<h3 class="text-sm font-semibold text-white mb-2 flex items-center"><i class="fa-solid ' + icon + ' mr-2 text-blue-300"></i>' + escapeHtml(title) + '</h3>' +
+        bodyHTML + '</div>';
 }
 
-// 保存通用设置
-function saveGeneralSettings() {
-    const imageWidth = document.getElementById('imageWidth').value;
-    const imageHeight = document.getElementById('imageHeight').value;
-    const imageQuality = document.getElementById('imageQuality').value;
-    const threadCount = document.getElementById('threadCount').value;
-    
-    // 将设置保存到localStorage
-    localStorage.setItem('imageWidth', imageWidth);
-    localStorage.setItem('imageHeight', imageHeight);
-    localStorage.setItem('imageQuality', imageQuality);
-    localStorage.setItem('threadCount', threadCount);
-    
-    // 发送请求到后端保存设置
-    fetch('/api/settings', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            setting_type: 'general',
-            setting_value: {
-                image_width: parseInt(imageWidth),
-                image_height: parseInt(imageHeight),
-                image_quality: imageQuality,
-                thread_count: parseInt(threadCount)
-            }
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.status === 'success') {
-            alert('通用设置已保存');
-        } else {
-            alert('保存设置失败: ' + data.message);
-        }
-    })
-    .catch(error => {
-        console.error('保存通用设置失败:', error);
-        alert('保存设置失败: ' + error.message);
-    });
-}
-
-// 重置设置
-function resetSettings() {
-    if (confirm('确定要重置所有设置吗？')) {
-        // 重置表单为默认值
-        const imageWidthEl = document.getElementById('imageWidth');
-        const imageHeightEl = document.getElementById('imageHeight');
-        const imageQualityEl = document.getElementById('imageQuality');
-        const threadCountEl = document.getElementById('threadCount');
-        
-        if (imageWidthEl) imageWidthEl.value = 512;
-        if (imageHeightEl) imageHeightEl.value = 896;
-        if (imageQualityEl) imageQualityEl.value = 'medium';
-        if (threadCountEl) threadCountEl.value = 2;
-        
-        // 从localStorage清除设置
-        localStorage.removeItem('imageWidth');
-        localStorage.removeItem('imageHeight');
-        localStorage.removeItem('imageQuality');
-        localStorage.removeItem('threadCount');
-        localStorage.removeItem('selectedStyleTemplateId');
-        
-        alert('设置已重置为默认值');
+async function loadSystemConfig() {
+    const box = document.getElementById('settingsConfig');
+    if (!box) return;
+    box.innerHTML = '<div class="text-sm text-gray-300 py-8 text-center"><i class="fa-solid fa-spinner fa-spin mr-2"></i>加载配置…</div>';
+    try {
+        const cfg = await apiGetJSON('/api/pipeline/config');
+        renderSystemConfig(cfg);
+    } catch (e) {
+        box.innerHTML = '<div class="text-sm text-red-300 py-8 text-center">加载配置失败: ' + escapeHtml(e.message) + '</div>';
     }
 }
 
-// 加载模板
-function loadTemplates() {
-    fetch('/api/templates')
-    .then(response => response.json())
-    .then(data => {
-        const select = document.getElementById('styleTemplateSelect');
-        data.templates.forEach(template => {
-            const option = document.createElement('option');
-            option.value = template.ID;
-            option.textContent = template.name;
-            select.appendChild(option);
-        });
-    })
-    .catch(error => {
-        console.error('Error loading templates:', error);
-    });
+function renderSystemConfig(cfg) {
+    const box = document.getElementById('settingsConfig');
+    if (!box) return;
+    const svc = cfg.services || {};
+    const lm = svc.lmstudio || {};
+    const img = svc.mingimage || {};
+    const tts = svc.indextts || {};
+    const pl = cfg.pipeline || {};
+    const db = cfg.database || {};
+
+    let html = '';
+
+    if (cfg.load_error) {
+        html += '<div class="mb-4 border border-red-500 border-opacity-60 rounded-xl p-3 text-xs text-red-300 glass-effect">' +
+            '<i class="fa-solid fa-triangle-exclamation mr-2"></i>读取 config.yaml 失败，当前显示的是内置默认配置：' + escapeHtml(cfg.load_error) + '</div>';
+    }
+
+    html += '<div class="mb-4 glass-effect rounded-xl p-4 border border-white border-opacity-10 text-xs text-gray-300">' +
+        '<div class="flex flex-wrap items-center gap-x-4 gap-y-1">' +
+        '<span><i class="fa-solid fa-file-code mr-1 text-blue-300"></i>配置文件：<code class="font-mono break-all">' + escapeHtml(cfg.config_file || '未找到 config.yaml（使用默认配置）') + '</code></span>' +
+        '<span><i class="fa-solid fa-database mr-1 text-blue-300"></i>数据库：<code class="font-mono">' + escapeHtml(db.path || './db.sqlite') + '</code></span>' +
+        '<button onclick="loadSystemConfig()" class="ml-auto text-blue-300 hover:text-blue-100"><i class="fa-solid fa-rotate mr-1"></i>重新读取</button>' +
+        '</div>' +
+        '<div class="text-gray-400 mt-2"><i class="fa-regular fa-lightbulb mr-1 text-yellow-200"></i>修改 config.yaml 后重新运行任务即可生效（每次运行都会重新加载配置），无需重启 Web 服务。</div>' +
+        '</div>';
+
+    html += '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">';
+    html += settingsCard('LM Studio（分镜 / 提示词）', 'fa-robot',
+        settingsKV('接口地址', lm.base_url, true) +
+        settingsKV('模型', lm.model, true) +
+        settingsKV('温度', lm.temperature) +
+        settingsKV('max_tokens', lm.max_tokens) +
+        settingsKV('超时', (lm.timeout_seconds || 0) + 's'));
+    html += settingsCard('Ming-Image sd-server（生图）', 'fa-image',
+        settingsKV('接口地址', img.base_url, true) +
+        settingsKV('调用模式', img.mode) +
+        settingsKV('草稿尺寸 draft', img.draft_size, true) +
+        settingsKV('成品尺寸 final', img.final_size, true) +
+        settingsKV('步数 steps', img.steps) +
+        settingsKV('flow_shift', img.flow_shift) +
+        settingsKV('cfg_scale', img.cfg_scale) +
+        settingsKV('采样器', (img.sampler || '') + ' / ' + (img.scheduler || '')) +
+        settingsKV('提示词后缀', img.prompt_suffix));
+    html += settingsCard('IndexTTS 2.5（配音 CLI）', 'fa-microphone',
+        settingsKV('项目目录', tts.project_dir, true) +
+        settingsKV('批量脚本', tts.script_path || 'scripts/index_tts/batch_synth_v25.py', true) +
+        settingsKV('uv 命令', tts.uv_bin, true) +
+        settingsKV('模型目录', tts.model_dir, true) +
+        settingsKV('语言', tts.lang) +
+        settingsKV('超时', (tts.timeout_seconds || 0) + 's'));
+    html += '</div>';
+
+    html += '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">';
+    html += settingsCard('分镜与流水线参数', 'fa-sliders',
+        settingsKV('输出目录', pl.output_dir, true) +
+        settingsKV('参考音频', pl.reference_audio, true) +
+        settingsKV('分镜密度（镜/100字）', pl.images_per_100_chars) +
+        settingsKV('镜头数范围', (pl.min_shots || 0) + ' ~ ' + (pl.max_shots || 0)) +
+        settingsKV('单块最大字数', pl.max_chars_per_chunk) +
+        settingsKV('镜头间隔静音', (pl.silence_ms || 0) + ' ms') +
+        settingsKV('seed 起始值', pl.seed_base) +
+        settingsKV('每行字幕最大字数', pl.max_subtitle_chars_per_line));
+    html += settingsCard('画风提示（style_hint）', 'fa-palette',
+        '<div class="text-xs text-gray-200 leading-relaxed break-words">' + escapeHtml(pl.style_hint || '—') + '</div>' +
+        '<div class="text-xs text-gray-400 mt-2">该提示词用于生成英文画风前缀（统一色调、人物一致性）。单次任务可在「新工作流」页的「风格提示」里覆盖。</div>' +
+        '<div class="text-xs text-gray-400 mt-1">生图尺寸：draft = ' + escapeHtml(img.draft_size || '') + '（快），final = ' + escapeHtml(img.final_size || '') + '（清晰但慢约一倍）。</div>');
+    html += '</div>';
+
+    box.innerHTML = html;
 }
-
-// 分享章节功能
-let currentChapterId = null; // 全局变量，存储当前章节ID
-
-function shareChapter() {
-    if (!currentChapterId) {
-        alert('请先选择一个章节');
-        return;
-    }
-    
-    const password = document.getElementById('sharePassword').value;
-    if (!password) {
-        alert('请输入分享密码');
-        return;
-    }
-    
-    fetch('/api/chapters/' + currentChapterId + '/share', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            password: password
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        document.getElementById('shareResult').classList.remove('hidden');
-        document.getElementById('shareLink').textContent = window.location.origin + '/chapters/share/public/' + data.share_token;
-        document.getElementById('sharePassword').value = '';
-    })
-    .catch(error => {
-        console.error('生成分享链接失败:', error);
-        alert('生成分享链接失败: ' + error.message);
-    });
-}
-
-// 取消分享功能
-function unshareChapter() {
-    if (!currentChapterId) {
-        alert('请先选择一个章节');
-        return;
-    }
-    
-    fetch('/api/chapters/' + currentChapterId + '/unshare', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({})
-    })
-    .then(response => response.json())
-    .then(data => {
-        alert('分享已取消');
-        document.getElementById('shareResult').classList.add('hidden');
-        document.getElementById('shareLink').textContent = '';
-    })
-    .catch(error => {
-        console.error('取消分享失败:', error);
-        alert('取消分享失败: ' + error.message);
-    });
-}
-
-// 加载保存的设置
-function loadSavedSettings() {
-    // 加载风格模板选择
-    const savedTemplateId = localStorage.getItem('selectedStyleTemplateId');
-    if (savedTemplateId) {
-        const selectElement = document.getElementById('styleTemplateSelect');
-        if (selectElement) {
-            selectElement.value = savedTemplateId;
-        }
-    }
-    
-    // 加载通用设置
-    const savedImageWidth = localStorage.getItem('imageWidth');
-    const savedImageHeight = localStorage.getItem('imageHeight');
-    const savedImageQuality = localStorage.getItem('imageQuality');
-    const savedThreadCount = localStorage.getItem('threadCount');
-    
-    if (savedImageWidth) {
-        document.getElementById('imageWidth').value = savedImageWidth;
-    }
-    if (savedImageHeight) {
-        document.getElementById('imageHeight').value = savedImageHeight;
-    }
-    if (savedImageQuality) {
-        document.getElementById('imageQuality').value = savedImageQuality;
-    }
-    if (savedThreadCount) {
-        document.getElementById('threadCount').value = savedThreadCount;
-    }
-};
-
-// 加载风格模板
-function loadStyleTemplates() {
-    fetch('/api/prompt-templates')
-        .then(response => response.json())
-        .then(templates => {
-            const selectElement = document.getElementById('styleTemplateSelect');
-            // 清空现有选项（除了默认选项）
-            selectElement.innerHTML = '<option value="">默认风格</option>';
-            
-            // 添加模板选项
-            templates.forEach(template => {
-                const option = document.createElement('option');
-                option.value = template.ID;
-                option.textContent = template.name + ' - ' + template.description;
-                selectElement.appendChild(option);
-            });
-        })
-        .catch(error => {
-            console.error('加载风格模板失败:', error);
-            // 即使加载失败也不显示错误，只是使用默认选项
-        });
-};
-

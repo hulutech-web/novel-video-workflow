@@ -1,0 +1,39 @@
+# 视频素材（体积过大，不再随仓库分发）
+assets/*.mp4
+assets/*.mov
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.flv
+
+# 构建产物 / 调试二进制
+/main
+/bin/
+__debug_bin*
+*.test
+*.out
+
+# 本地私有配置（本机依赖路径等）
+config.local.yaml
+
+# 本地数据库与备份
+db.sqlite
+db.sqlite.bak-*
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# 本地依赖目录（可选：把 index-tts / 模型放在项目内时忽略）
+/index-tts
+/models
+
+# 生成输出（章节图片/配音/草稿等）
+output/
+
+# 编辑器与系统文件
+.DS_Store
+.openidea/
+.idea/
+.vscode/

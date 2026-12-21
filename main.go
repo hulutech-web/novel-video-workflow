@@ -3,25 +3,30 @@ package main
 import (
 	"context"
 	"fmt"
-	"net/http"
-	"novel-video-workflow/cmd/web_server"
-	"novel-video-workflow/pkg/mcp"
-	"novel-video-workflow/pkg/tools/aegisub"
-	"novel-video-workflow/pkg/tools/drawthings"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"syscall"
 	"time"
 
-	"novel-video-workflow/pkg/workflow"
+	"novel-video-workflow/cmd/web_server"
+	"novel-video-workflow/pkg/config"
+	"novel-video-workflow/pkg/mcp"
+	"novel-video-workflow/pkg/tools/indextts2"
+	"novel-video-workflow/pkg/tools/lmstudio"
+	"novel-video-workflow/pkg/tools/mingimage"
 
-	"github.com/spf13/viper"
 	"go.uber.org/zap"
 )
 
 func main() {
 	fmt.Println("启动小说视频工作流系统...")
+
+	// 先加载配置（同时写入全局 viper，供 database.path 等读取）
+	cfg, err := config.Load("")
+	if err != nil {
+		fmt.Printf("⚠️  加载配置失败，使用内置默认配置: %v\n", err)
+		cfg = config.Default()
+	}
 
 	// 创建用于协调服务关闭的通道
 	mcpDone := make(chan bool, 1)
@@ -29,7 +34,7 @@ func main() {
 
 	// 启动 MCP 服务器
 	go func() {
-		runMCPModeBackground()
+		runMCPModeBackground(cfg)
 		mcpDone <- true
 	}()
 
@@ -40,7 +45,7 @@ func main() {
 	}()
 
 	fmt.Println("MCP 服务器和 Web 服务器正在后台运行...")
-	fmt.Println("- MCP 服务器: 供 AI 代理和其他客户端调用")
+	fmt.Println("- MCP 服务器: 供 AI 代理和其他客户端调用（工具 run_chapter_pipeline）")
 	fmt.Println("- Web 服务器: http://localhost:8080 供用户界面操作")
 	fmt.Println("按 Ctrl+C 停止服务")
 
@@ -67,62 +72,24 @@ func main() {
 	fmt.Println("服务器已关闭")
 }
 
-func runMCPModeBackground() {
+func runMCPModeBackground(cfg *config.Config) {
 	fmt.Println("启动 MCP 服务器模式...")
-	// 检查服务可用性
+	// 检查服务可用性（仅提示，不阻塞启动）
 	fmt.Println("正在检查服务可用性...")
-	unavailableServices := runSelfCheck()
+	unavailableServices := runSelfCheck(cfg)
 	if len(unavailableServices) > 0 {
-		fmt.Printf("⚠️  以下服务不可用: %v\n", unavailableServices)
-		fmt.Println("请确保相应服务已启动后再运行工作流。")
-		return
+		fmt.Printf("⚠️  以下依赖服务不可用: %v\n", unavailableServices)
+		fmt.Println("相关阶段会失败并给出明确错误；修复服务后重跑即可（已完成的阶段会自动跳过）。")
 	}
 
-	// 1. 初始化日志（第一个操作，用于记录）
 	logger, _ := zap.NewProduction()
 	defer logger.Sync()
 
-	// 2. 加载配置文件 - 首先尝试当前工作目录，然后尝试可执行文件目录
-	var configPath string
-	var err error
-
-	// 尝试在当前工作目录查找配置文件
-	wd, _ := os.Getwd()
-	configPath = filepath.Join(wd, "config.yaml")
-
-	// 如果当前工作目录没有配置文件，尝试可执行文件所在目录
-	if _, err := os.Stat(configPath); os.IsNotExist(err) {
-		exe, exeErr := os.Executable()
-		if exeErr != nil {
-			logger.Fatal("无法获取可执行文件路径", zap.Error(exeErr))
-		}
-		exeDir := filepath.Dir(exe)
-		configPath = filepath.Join(exeDir, "config.yaml")
-	}
-
-	viper.SetConfigFile(configPath) // 关键：明确指定文件
-	if err := viper.ReadInConfig(); err != nil {
-		// 使用logger输出到stderr，而不是log.Fatalf或fmt.Printf
-		logger.Fatal("读取配置文件失败",
-			zap.String("configPath", configPath),
-			zap.Error(err),
-		)
-	}
-	// 重要：不要向stdout打印任何内容！使用logger记录到stderr。
-	logger.Info("配置文件加载成功", zap.String("path", configPath))
-
-	// 3. 创建工作流处理器和MCP服务器
-	processor, err := workflow.NewProcessor(logger)
-	if err != nil {
-		logger.Fatal("创建工作流处理器失败", zap.Error(err))
-	}
-
-	mcpServer, err := mcp.NewServer(processor, logger)
+	mcpServer, err := mcp.NewServer(logger)
 	if err != nil {
 		logger.Fatal("创建MCP服务器失败", zap.Error(err))
 	}
 
-	// 4. 启动服务器
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -132,103 +99,55 @@ func runMCPModeBackground() {
 }
 
 func runWebModeBackground() {
-
 	fmt.Println("启动 Web 服务器模式...")
-
 	web_server.StartServer()
 }
 
-// runSelfCheck 执行自检程序
-func runSelfCheck() []string {
+// runSelfCheck 执行自检：检查新工作流依赖的服务（LM Studio / Ming-Image sd-server / IndexTTS 2.5 / 参考音频）。
+func runSelfCheck(cfg *config.Config) []string {
 	fmt.Println("🔍 执行自检程序...")
 
 	logger, err := zap.NewProduction()
 	if err != nil {
-		fmt.Printf("创建logger失败: %v\n", err)
-		return []string{"logger"}
+		logger = zap.NewNop()
 	}
 	defer logger.Sync()
 
-	// 检查各项服务
-	serviceChecks := []struct {
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+	defer cancel()
+
+	lm := lmstudio.NewClient(cfg.Services.LMStudio, logger)
+	img := mingimage.NewClient(cfg.Services.MingImage, logger)
+	tts := indextts2.NewCLIRunner(cfg.Services.IndexTTS, logger)
+
+	checks := []struct {
 		name string
 		fn   func() error
 	}{
-		{"Ollama", checkOllama},
-		{"DrawThings", func() error { return checkDrawThings(logger) }},
-		{"IndexTTS2", checkIndexTTS2},
-		{"Aegisub脚本", checkAegisub},
+		{"LM Studio (" + cfg.Services.LMStudio.BaseURL + " / " + cfg.Services.LMStudio.Model + ")", func() error { return lm.Health(ctx) }},
+		{"Ming-Image sd-server (" + cfg.Services.MingImage.BaseURL + ")", func() error { return img.Health(ctx) }},
+		{"IndexTTS 2.5 CLI (" + cfg.Services.IndexTTS.ProjectDir + ")", func() error { return tts.Health(ctx) }},
 		{"参考音频文件", checkRefAudio},
 	}
 
-	var unavailableServices []string
-	for _, check := range serviceChecks {
-		fmt.Printf("  📋 检查%s...", check.name)
-		if err := check.fn(); err != nil {
+	var unavailable []string
+	for _, c := range checks {
+		fmt.Printf("  📋 检查%s...", c.name)
+		if err := c.fn(); err != nil {
 			fmt.Printf(" ❌ (%v)\n", err)
-			unavailableServices = append(unavailableServices, check.name)
+			unavailable = append(unavailable, c.name)
 		} else {
 			fmt.Printf(" ✅\n")
 		}
 	}
 
-	if len(unavailableServices) > 0 {
-		fmt.Printf("⚠️  以下服务不可用: %v\n", unavailableServices)
+	if len(unavailable) > 0 {
+		fmt.Printf("⚠️  以下服务不可用: %v\n", unavailable)
 	} else {
-		fmt.Println("✅ 所有服务均正常")
+		fmt.Println("✅ 新工作流所需服务均正常")
 	}
 
-	return unavailableServices
-}
-
-// checkOllama 检查Ollama服务
-func checkOllama() error {
-	client := &http.Client{Timeout: 5 * time.Second}
-	resp, err := client.Get("http://localhost:11434/api/tags")
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("状态码: %d", resp.StatusCode)
-	}
-
-	return nil
-}
-
-// checkDrawThings 检查DrawThings服务
-func checkDrawThings(logger *zap.Logger) error {
-	client := drawthings.NewDrawThingsClient(logger, "http://localhost:7861")
-	if !client.APIAvailable {
-		return fmt.Errorf("DrawThings API不可用")
-	}
-	return nil
-}
-
-// checkIndexTTS2 检查IndexTTS2服务
-func checkIndexTTS2() error {
-	client := &http.Client{Timeout: 5 * time.Second}
-	resp, err := client.Get("http://localhost:7860")
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("状态码: %d", resp.StatusCode)
-	}
-
-	return nil
-}
-
-// checkAegisub 检查Aegisub脚本
-func checkAegisub() error {
-	gen := aegisub.NewAegisubGenerator()
-	if _, err := os.Stat(gen.ScriptPath); os.IsNotExist(err) {
-		return err
-	}
-	return nil
+	return unavailable
 }
 
 // checkRefAudio 检查参考音频文件
@@ -239,15 +158,8 @@ func checkRefAudio() error {
 	}
 
 	for _, path := range paths {
-		if _, err := os.Stat(path); err == nil {
-			// 检查文件大小确保不是空文件
-			info, err := os.Stat(path)
-			if err != nil {
-				continue
-			}
-			if info.Size() > 1024 { // 确保文件至少有1KB
-				return nil
-			}
+		if info, err := os.Stat(path); err == nil && info.Size() > 1024 {
+			return nil
 		}
 	}
 
