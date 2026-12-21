@@ -33,14 +33,14 @@ type Chapter struct {
 type Scene struct {
 	gorm.Model
 	Title            string `json:"title"`
-	Description      string `json:"description"`        // 场景文本
-	Prompt           string `json:"prompt"`             // 场景提示词
-	SegmentationInfo string `json:"segmentation_info"`  // 智能分镜信息
-	OriginalText     string `json:"original_text"`      // 发送给Ollama的原始描述文本
-	OllamaRequest    string `json:"ollama_request"`     // 发送给Ollama的请求JSON
-	OllamaResponse   string `json:"ollama_response"`    // Ollama返回的结果JSON
-	DrawThingsConfig string `json:"draw_things_config"` // 发送给DrawThings的配置JSON
-	DrawThingsResult string `json:"draw_things_result"` // DrawThings返回的结果JSON
+	Description      string `json:"description"`                                   // 场景文本
+	Prompt           string `json:"prompt"`                                        // 场景提示词
+	SegmentationInfo string `json:"segmentation_info"`                             // 智能分镜信息
+	OriginalText     string `json:"original_text" gorm:"column:original_text"`     // 原始描述文本
+	PromptRequest    string `json:"prompt_request" gorm:"column:ollama_request"`   // 分镜/提示词请求 JSON（兼容旧列名）
+	PromptResponse   string `json:"prompt_response" gorm:"column:ollama_response"` // 分镜/绘图提示词结果（兼容旧列名）
+	ImageConfig      string `json:"image_config" gorm:"column:draw_things_config"` // 生图配置 JSON（兼容旧列名）
+	ImageResult      string `json:"image_result" gorm:"column:draw_things_result"` // 生图结果 JSON（兼容旧列名）
 	ChapterID        uint   `json:"chapter_id"`
 	ImageURL         string `json:"image_url"`               // 生成的图像URL
 	AudioURL         string `json:"audio_url"`               // 生成的音频URL

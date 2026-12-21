@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -15,8 +17,28 @@ import (
 
 var DB *gorm.DB
 
+// 串行化数据库初始化：main.go 会同时启动 MCP 与 Web 两个 goroutine，两者（以及 Web 内部的
+// loadToolsList）都会调用 InitDB；若并发执行 AutoMigrate，SQLite 会出现
+// “index idx_scenes_deleted_at already exists” 之类的建索引竞态并导致启动崩溃。
+var (
+	dbInitMu          sync.Mutex
+	dbInitializedPath string
+)
+
 // InitDB 初始化数据库连接
 func InitDB(dbPath string) error {
+	dbInitMu.Lock()
+	defer dbInitMu.Unlock()
+
+	absPath, err := filepath.Abs(dbPath)
+	if err != nil {
+		absPath = dbPath
+	}
+	// 已初始化且路径相同：直接复用（幂等）
+	if DB != nil && dbInitializedPath == absPath {
+		return nil
+	}
+
 	// 确保数据库目录存在
 	dbDir := filepath.Dir(dbPath)
 	if err := os.MkdirAll(dbDir, 0755); err != nil {
@@ -30,11 +52,26 @@ func InitDB(dbPath string) error {
 	if err != nil {
 		return fmt.Errorf("连接数据库失败: %v", err)
 	}
+	// SQLite 单写者：限制连接数，避免 database is locked / 迁移并发冲突
+	if sqlDB, err := newDB.DB(); err == nil {
+		sqlDB.SetMaxOpenConns(1)
+	}
 
-	// 迁移数据库结构
-	err = migrateDB(newDB)
-	if err != nil {
-		return fmt.Errorf("数据库迁移失败: %v", err)
+	// 迁移数据库结构（跨进程并发时若遇到索引/表已存在，短暂重试）
+	var migrateErr error
+	for attempt := 0; attempt < 3; attempt++ {
+		migrateErr = migrateDB(newDB)
+		if migrateErr == nil {
+			break
+		}
+		msg := migrateErr.Error()
+		if !strings.Contains(msg, "already exists") && !strings.Contains(msg, "database is locked") {
+			break
+		}
+		time.Sleep(time.Duration(attempt+1) * 150 * time.Millisecond)
+	}
+	if migrateErr != nil {
+		return fmt.Errorf("数据库迁移失败: %v", migrateErr)
 	}
 
 	// 确保Scene表包含所有必需的列
@@ -52,6 +89,7 @@ func InitDB(dbPath string) error {
 		fmt.Printf("警告: 系统配置数据迁移失败: %v\n", err)
 	}
 	DB = newDB
+	dbInitializedPath = absPath
 	return nil
 }
 
@@ -103,14 +141,14 @@ func ensureSceneTableColumns(db *gorm.DB) error {
 	type TempScene struct {
 		gorm.Model
 		Title            string `json:"title"`
-		Description      string `json:"description"`        // 场景文本
-		Prompt           string `json:"prompt"`             // 场景提示词
-		SegmentationInfo string `json:"segmentation_info"`  // 智能分镜信息
-		OriginalText     string `json:"original_text"`      // 发送给Ollama的原始描述文本
-		OllamaRequest    string `json:"ollama_request"`     // 发送给Ollama的请求JSON
-		OllamaResponse   string `json:"ollama_response"`    // Ollama返回的结果JSON
-		DrawThingsConfig string `json:"draw_things_config"` // 发送给DrawThings的配置JSON
-		DrawThingsResult string `json:"draw_things_result"` // DrawThings返回的结果JSON
+		Description      string `json:"description"`       // 场景文本
+		Prompt           string `json:"prompt"`            // 场景提示词
+		SegmentationInfo string `json:"segmentation_info"` // 智能分镜信息
+		OriginalText     string `json:"original_text" gorm:"column:original_text"`
+		PromptRequest    string `json:"prompt_request" gorm:"column:ollama_request"`
+		PromptResponse   string `json:"prompt_response" gorm:"column:ollama_response"`
+		ImageConfig      string `json:"image_config" gorm:"column:draw_things_config"`
+		ImageResult      string `json:"image_result" gorm:"column:draw_things_result"`
 		ChapterID        uint   `json:"chapter_id"`
 		ImageURL         string `json:"image_url"`               // 生成的图像URL
 		AudioURL         string `json:"audio_url"`               // 生成的音频URL
@@ -293,17 +331,17 @@ func DeleteChapter(id uint) error {
 }
 
 // CreateScene 创建场景
-func CreateScene(chapterID uint, title, description, prompt, ollamaRequest, ollamaResponse, drawThingsConfig, drawThingsResult string, sort int) (*Scene, error) {
+func CreateScene(chapterID uint, title, description, prompt, promptRequest, promptResponse, imageConfig, imageResult string, sort int) (*Scene, error) {
 	scene := &Scene{
-		Title:            title,
-		Description:      description,
-		Prompt:           prompt,
-		OllamaRequest:    ollamaRequest,
-		OllamaResponse:   ollamaResponse,
-		DrawThingsConfig: drawThingsConfig,
-		DrawThingsResult: drawThingsResult,
-		ChapterID:        chapterID,
-		Sort:             sort,
+		Title:          title,
+		Description:    description,
+		Prompt:         prompt,
+		PromptRequest:  promptRequest,
+		PromptResponse: promptResponse,
+		ImageConfig:    imageConfig,
+		ImageResult:    imageResult,
+		ChapterID:      chapterID,
+		Sort:           sort,
 	}
 
 	result := DB.Create(scene)

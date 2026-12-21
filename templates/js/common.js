@@ -1,248 +1,175 @@
-// 通用功能函数
-// WebSocket连接
+// 通用功能：Tab 切换、全局 WebSocket 日志、工具函数
+
+// ---------- 工具函数 ----------
+function escapeHtml(text) {
+    return String(text == null ? '' : text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+async function apiGetJSON(url) {
+    const resp = await fetch(url);
+    const data = await resp.json().catch(function () { return {}; });
+    if (!resp.ok) {
+        throw new Error(data.error || ('HTTP ' + resp.status));
+    }
+    return data;
+}
+
+function copyText(text, btn) {
+    if (!text) return;
+    const done = function () {
+        if (!btn) return;
+        const old = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check mr-1"></i>已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+        fallbackCopy(text);
+        done();
+    }
+}
+
+function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+}
+
+// 把绝对路径（output/...）转成浏览器可访问的 /files/output/... 地址
+function outputPathToURL(absPath) {
+    if (!absPath) return '';
+    const marker = '/output/';
+    const idx = absPath.replace(/\\/g, '/').indexOf(marker);
+    if (idx < 0) return '';
+    const rel = absPath.replace(/\\/g, '/').substring(idx + marker.length);
+    return '/files/output/' + rel.split('/').map(encodeURIComponent).join('/');
+}
+
+// ---------- 模态框 ----------
+function closeModal() {
+    const overlay = document.getElementById('modalOverlay');
+    if (overlay) overlay.remove();
+}
+
+// ---------- Tab 切换 ----------
+function switchTab(tabName, el) {
+    document.querySelectorAll('.tab-content').forEach(function (t) {
+        t.classList.add('hidden');
+        t.classList.remove('active');
+    });
+    document.querySelectorAll('.nav-tab').forEach(function (b) {
+        b.classList.remove('active');
+    });
+    const selected = document.getElementById(tabName);
+    if (selected) {
+        selected.classList.remove('hidden');
+        selected.classList.add('active');
+    }
+    if (!el) {
+        el = document.querySelector('.nav-tab[data-tab="' + tabName + '"]');
+    }
+    if (el) el.classList.add('active');
+    try { localStorage.setItem('active_tab', tabName); } catch (e) { /* ignore */ }
+    try {
+        if (window.history && history.replaceState) history.replaceState(null, '', '#' + tabName);
+    } catch (e) { /* ignore */ }
+    window.scrollTo(0, 0);
+
+    // 进入对应页签时按需加载数据
+    if (tabName === 'dashboard' && typeof refreshDashboard === 'function') refreshDashboard();
+    else if (tabName === 'pipeline' && typeof onPipelineTabShown === 'function') onPipelineTabShown();
+    else if (tabName === 'records' && typeof loadRecords === 'function') loadRecords();
+    else if (tabName === 'filemanager' && typeof loadFileManager === 'function') loadFileManager();
+    else if (tabName === 'settings' && typeof loadSystemConfig === 'function') loadSystemConfig();
+}
+
+// ---------- 全局 WebSocket 日志 ----------
 let socket = null;
 
 function initWebSocket() {
     try {
-        socket = new WebSocket('ws://' + window.location.host + '/ws');
-        
-        socket.onopen = function(event) {
-            console.log('Connected to WebSocket');
+        const proto = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        socket = new WebSocket(proto + window.location.host + '/ws');
+        socket.onopen = function () { console.log('WebSocket connected'); };
+        socket.onmessage = function (event) {
+            let logData;
+            try { logData = JSON.parse(event.data); } catch (e) { return; }
+            const tool = String(logData.toolName || '');
+            // 新工作流任务在「新工作流」页有独立日志，这里不再重复刷屏
+            if (tool.indexOf('pipeline') === 0) return;
+            appendGlobalConsole(logData);
         };
-        
-        socket.onmessage = function(event) {
-            const logData = JSON.parse(event.data);
-            const consoleDiv = document.getElementById('console');
-            
-            if (consoleDiv) {
-                const timestamp = new Date().toLocaleTimeString();
-                const lineDiv = document.createElement('div');
-                lineDiv.className = 'console-line ' + logData.type;
-                lineDiv.innerHTML = '<span class="text-gray-400">[' + timestamp + ']</span> ' +
-                                   '<span class="text-blue-300">[' + logData.toolName + ']</span> ' +
-                                   '<span class="' + (logData.type === 'error' ? 'text-red-400' : 
-                                      logData.type === 'success' ? 'text-green-400 font-bold' : 
-                                      'text-gray-300') + '">' + logData.message + '</span>';
-                
-                consoleDiv.appendChild(lineDiv);
-                consoleDiv.scrollTop = consoleDiv.scrollHeight;
-            }
+        socket.onclose = function () {
+            setTimeout(initWebSocket, 5000);
         };
     } catch (e) {
         console.error('Failed to connect to WebSocket:', e);
     }
 }
 
-// 通用Tab切换功能
-function switchTab(tabName) {
-    // 隐藏所有标签内容
-    const tabs = document.getElementsByClassName('tab-content');
-    for (let i = 0; i < tabs.length; i++) {
-        tabs[i].classList.add('hidden');
-        tabs[i].classList.remove('active');
+function appendGlobalConsole(logData) {
+    const consoleDiv = document.getElementById('console');
+    if (!consoleDiv) return;
+    const timestamp = new Date().toLocaleTimeString();
+    const lineDiv = document.createElement('div');
+    lineDiv.className = 'console-line ' + (logData.type || '');
+    const typeClass = logData.type === 'error' ? 'text-red-400'
+        : (logData.type === 'success' ? 'text-green-400 font-bold' : 'text-gray-300');
+    lineDiv.innerHTML = '<span class="text-gray-400">[' + escapeHtml(timestamp) + ']</span> ' +
+        '<span class="text-blue-300">[' + escapeHtml(logData.toolName || '系统') + ']</span> ' +
+        '<span class="' + typeClass + '">' + escapeHtml(logData.message || '') + '</span>';
+    consoleDiv.appendChild(lineDiv);
+    // 最多保留 300 行
+    while (consoleDiv.childElementCount > 300) {
+        consoleDiv.removeChild(consoleDiv.firstElementChild);
     }
-    
-    // 移除所有标签的激活状态
-    const navTabs = document.getElementsByClassName('nav-tab');
-    for (let i = 0; i < navTabs.length; i++) {
-        navTabs[i].classList.remove('bg-blue-600', 'text-white');
-        navTabs[i].classList.add('text-gray-200');
-    }
-    
-    // 显示选中的标签内容
-    const selectedTab = document.getElementById(tabName);
-    if (selectedTab) {
-        selectedTab.classList.remove('hidden');
-        selectedTab.classList.add('active');
-        
-        // 更新选中的导航标签样式
-        if (event && event.currentTarget) {
-            event.currentTarget.classList.remove('text-gray-200');
-            event.currentTarget.classList.add('bg-blue-600', 'text-white');
-        }
-    }
-    
-    // 如果切换到工具标签，则加载工具列表
-    if (tabName === 'tools') {
-        loadToolsList();
-    }
-    // 如果切换到文件管理标签，则加载文件列表
-    else if (tabName === 'filemanager') {
-        loadFileManager();
-    }
-    // 如果切换到章节管理标签，则加载章节列表
-    else if (tabName === 'chapter-management') {
-        loadChaptersList();
-    }
+    consoleDiv.scrollTop = consoleDiv.scrollHeight;
 }
 
-// 通用API请求函数
-async function apiRequest(url, options = {}) {
-    try {
-        const response = await fetch(url, {
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            },
-            ...options
-        });
-        return await response.json();
-    } catch (error) {
-        console.error('API request failed:', error);
-        throw error;
-    }
-}
-
-// 页面加载完成后初始化
-document.addEventListener('DOMContentLoaded', function() {
-    initWebSocket();
-    
-    // 设置视频背景
-    setupVideoBackground();
-    
-    // 设置拖拽上传功能
-    if (typeof initDragAndDrop !== 'undefined') {
-        initDragAndDrop();
-    }
-    
-    // 加载保存的设置
-    if (typeof loadSavedSettings !== 'undefined') {
-        loadSavedSettings();
-    }
-});
-
-// 初始化 - 加载工具列表
-window.onload = function() {
-    // 在初始状态下加载工具列表
-    if (document.querySelector('.nav-tab.active').textContent.includes('MCP 工具')) {
-        loadToolsList();
-    }
-
-    // 加载风格模板选择器
-    loadStyleTemplates();
-    
-    // 加载保存的设置
-    loadSavedSettings();
-};
-
-// 设置视频背景
+// ---------- 视频背景 ----------
 function setupVideoBackground() {
-    const video = document.getElementById("myVideo");
+    const video = document.getElementById('myVideo');
     if (!video) return;
-    
-    const videos = ["assets/m1.mp4", "assets/m2.mp4", "assets/m3.mp4", "assets/m4.mp4", "assets/m5.mp4","assets/m6.mp4"];
-    let currentIndex = Math.floor(Math.random() * videos.length); // 随机选择起始视频
-
-    // 随机播放下一个视频
-    video.addEventListener("ended", function() {
-        let previousIndex = currentIndex;
-        // 随机选择下一个视频，确保不重复播放同一个视频
+    const videos = ['assets/m1.mp4', 'assets/m2.mp4', 'assets/m3.mp4', 'assets/m4.mp4', 'assets/m5.mp4', 'assets/m6.mp4'];
+    let currentIndex = Math.floor(Math.random() * videos.length);
+    video.addEventListener('ended', function () {
+        const previousIndex = currentIndex;
         do {
             currentIndex = Math.floor(Math.random() * videos.length);
         } while (videos.length > 1 && currentIndex === previousIndex);
-        
         video.src = videos[currentIndex];
-        video.load(); // 重新加载新视频源
-        video.play();
+        video.load();
+        video.play().catch(function () { /* 浏览器可能阻止自动播放 */ });
     });
-
-    // 初始化随机播放第一个视频
     video.src = videos[currentIndex];
-    video.play();
+    video.play().catch(function () { /* ignore */ });
 }
 
-// 模态框相关函数
-function closeModal() {
-    const overlay = document.getElementById('modalOverlay');
-    if (overlay) {
-        overlay.remove();
-    }
+// ---------- 右侧二维码卷轴 ----------
+function toggleQrDock() {
+    const dock = document.getElementById('gfQrDock');
+    if (dock) dock.classList.toggle('open');
 }
 
-// 转义HTML以防止XSS
-function escapeHtml(text) {
-    var div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-// 一键出片功能
-function oneClickFilm() {
-    // 从localStorage获取保存的风格设置
-    const savedTemplateId = localStorage.getItem('selectedStyleTemplateId') || '';
-    const savedThreadCount = localStorage.getItem('threadCount') || '';
-    
-    fetch('/api/one-click-film', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            prompt_template_id: savedTemplateId || null,
-            thread_count: savedThreadCount || null
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log('一键出片工作流已启动:', data);
-    })
-    .catch(error => {
-        console.error('一键出片执行错误:', error);
+document.addEventListener('DOMContentLoaded', function () {
+    initWebSocket();
+    setupVideoBackground();
+    // 点击二维码挂件外部时收起（移动端点击展开后点空白处关闭）
+    document.addEventListener('click', function (e) {
+        const dock = document.getElementById('gfQrDock');
+        if (dock && dock.classList.contains('open') && !dock.contains(e.target)) {
+            dock.classList.remove('open');
+        }
     });
-}
-
-// 停止执行功能
-function stopExecution() {
-    fetch('/api/stop', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({})
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log('Execution stopped:', data);
-    })
-    .catch(error => {
-        console.error('Error stopping execution:', error);
-    });
-}
-
-// 拖拽上传处理
-function handleDragOver(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    document.getElementById('uploadArea').classList.add('border-blue-400', 'bg-blue-400', 'bg-opacity-10');
-}
-
-// 处理拖拽释放
-function handleDrop(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    document.getElementById('uploadArea').classList.remove('border-blue-400', 'bg-blue-400', 'bg-opacity-10');
-    
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-        // 简单显示上传状态
-        document.getElementById('uploadStatus').innerText = '已放置文件: ' + files.length + ' 个文件';
-    }
-}
-
-// 处理文件夹处理
-function processFolder() {
-    fetch('/api/process-folder', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({})
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log('Folder processing initiated:', data);
-    })
-    .catch(error => {
-        console.error('Error processing folder:', error);
-    });
-}
+});

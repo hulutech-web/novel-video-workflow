@@ -1,143 +1,69 @@
-# 路径配置
-paths:
-  base_dir: "~/NovelVideos"
-  novel_source: "~/Documents/Novels"
-  reference_audio: "./assets/ref_audio/ref.m4a"
-  output_template: "chapter_{chapter:02d}"
+# ============================================================================
+# 小说视频工作流配置（新工作流：LM Studio + Ming-Image sd-server + IndexTTS 2.5）
+#
+# 本机私有路径（如 index-tts 实际位置、自定义模型目录等）建议写到同目录的
+# config.local.yaml（已被 .gitignore 忽略，优先级高于本文件），例如：
+#
+#   services:
+#     indextts:
+#       project_dir: "/path/to/index-tts"
+#
+# 依赖服务的安装步骤见 README「安装依赖服务」。
+# ============================================================================
 
-# TTS配置
-tts:
-  engine: "indexTTS"
-  python_path: "/usr/bin/python3"
-  indexTTS_path: "~/indexTTS"
-  voice_model: "default"
-  sample_rate: 24000
-  # IndexTTS2 API配置
-  indextts2:
-    api_url: "http://localhost:7860"
-    timeout_seconds: 300
-    max_retries: 3
-
-# 工作流配置
-workflow:
-  max_concurrent: 2
-  retry_attempts: 3
-  cleanup_temp: true
-
-# 图片生成配置
-image:
-  engine: "drawthings"  # 可选: drawthings,
-  width: 512            # 调整为更适合手机观看的尺寸
-  height: 896           # 调整为更适合手机观看的尺寸
-  steps: 30
-  cfg_scale: 7.5
-  style_preset: "suspense_horror"  # 悬疑惊悚风格
-  negative_prompt: "low quality, blurry, distorted, bright lighting, cheerful atmosphere"
-
-  # DrawThings 配置
-  drawthings_model: "dreamshaper_8.safetensors"
-  drawthings_scheduler: "DPM++ 2M Trailing"
-  api_url: "http://localhost:7861"
-
-# 视频处理配置
-video:
-  resolution:
-    width: 1080
-    height: 1920      # 竖屏视频，适合手机观看
-  frame_rate: 30
-  audio_sample_rate: 44100
-  default_image_duration: 5.0  # 默认图片显示时长(秒)
-
-  # 特效配置
-  effects:
-    fade_in_duration: 0.5
-    fade_out_duration: 0.5
-    transition_duration: 0.5
-    ken_burns_enabled: true
-    ken_burns_zoom: 1.1
-
-  # 字幕配置
-  subtitle:
-    font_size: 48
-    font_color: "#FFFFFF"
-    background_color: "#00000080"
-    position: "bottom"  # top, center, bottom
-    margin_bottom: 100
-
-  # 导出配置
-  export:
-    format: "mp4"
-    codec: "h264"
-    bitrate: "10M"
-    preset: "medium"
-
-# 字幕配置
-subtitle:
-  # 生成方式: auto, aegisub, static
-  generator: "aegisub"
-
-  # 字幕样式
-  style: "Default"
-  font_name: "Microsoft YaHei"
-  font_size: 48
-  primary_color: "&H00FFFFFF"    # 白色
-  secondary_color: "&H0000FFFF"  # 黄色
-  outline_color: "&H00000000"    # 黑色
-  back_color: "&H80000000"       # 半透明黑色
-
-  # 字体样式
-  bold: true
-  italic: false
-  underline: false
-
-  # 对齐和边距
-  alignment: 2  # 1-9, 2=底部居中
-  margin_l: 20
-  margin_r: 20
-  margin_v: 20
-
-  # 轮廓和阴影
-  outline: 2.0
-  shadow: 1.0
-
-  # 时间轴配置
-  max_chars_per_line: 40
-  min_display_time: 2.0  # 最短显示时间(秒)
-  max_display_time: 8.0  # 最长显示时间(秒)
-  line_interval: 0.1     # 行间隔时间(秒)
-
-  # Aegisub配置
-  aegisub_path: "/Applications/Aegisub.app"
-  script_path: "./pkg/tools/aegisub/aegisub_subtitle_gen.sh"
-  use_automation: true
-
-# 数据库配置
+# 数据库配置（S6 记录与 Web 成片记录读取）
 database:
   path: "./db.sqlite"
 
-# Ollama配置
-ollama:
-  api_url: "http://localhost:11434"
-  model: "llama3:8b"
-  timeout_seconds: 120
-  max_tokens: 2048
-  temperature: 0.7
+services:
+  # 提示词 / 分镜生成：任意 OpenAI 兼容服务均可（推荐 LM Studio，默认端口 1234）
+  lmstudio:
+    base_url: "http://127.0.0.1:1234"
+    model: "z-image-engineer-v6"    # 与 LM Studio 中加载的模型标识一致
+    timeout_seconds: 300
+    temperature: 0.7
+    max_tokens: 512
+    api_key: "lm-studio"
 
-# DrawThings配置
-drawthings:
-  api_url: "http://localhost:7861"
-  timeout_seconds: 300
-  width: 512
-  height: 896
-  steps: 30
-  cfg_scale: 7.0
-  scheduler: "DPM++ 2M Karras"
-  negative_prompt: "low quality, blurry, distorted, bright lighting, cheerful atmosphere"
+  # 图像生成：stable-diffusion.cpp 的 sd-server（Ming-Image 0.2 Design）或 A1111/Forge 兼容接口
+  # - mode: "async"  → sd-server：POST /sdcpp/v1/img_gen + 轮询 /sdcpp/v1/jobs/{id}
+  # - mode: "sync"   → A1111/Forge：POST /sdapi/v1/txt2img（需 --api 启动）
+  # 注意：1234 默认被 LM Studio 占用，sd-server 建议用 1235 端口（可用 scripts/sdserver/start-sdserver.sh 启动）
+  mingimage:
+    base_url: "http://127.0.0.1:1235"
+    mode: "async"
+    draft_size: "512x896"        # 草稿（16 的倍数，约 9:16；512x896 约 60s/张）
+    final_size: "768x1344"       # 成品（约 110s/张）
+    steps: 11
+    flow_shift: 6
+    cfg_scale: 1.0
+    sampler: "euler"
+    scheduler: "discrete"
+    timeout_seconds: 900
+    poll_interval_ms: 1500
+    # CFG=1 时负向提示词基本无效，约束写进正向提示词末尾
+    prompt_suffix: "竖构图，9:16，电影感画面，画面中不要出现任何文字、字幕、水印、logo"
 
-# IndexTTS2配置
-indextts2:
-  api_url: "http://localhost:7860"
-  timeout_seconds: 300
-  max_retries: 3
-  voice_model: "default"
-  sample_rate: 24000
+  # 语音合成：IndexTTS 2.5（声音克隆），通过 CLI 批量调用
+  # project_dir 指向你克隆的 index-tts 项目目录（支持 ~ 与环境变量）；批量脚本随本仓库分发，无需复制。
+  # 注意：TTS 阶段严格串行（单个进程逐条合成 + 跨进程锁），不会与其它镜头并发，避免 MPS 卡顿/OOM
+  indextts:
+    project_dir: "~/index-tts"
+    script_path: "scripts/index_tts/batch_synth_v25.py"
+    uv_bin: "uv"
+    model_dir: "checkpoints"
+    lang: "zh"
+    timeout_seconds: 3600
+
+pipeline:
+  output_dir: "output"
+  reference_audio: "./assets/ref_audio/ref.m4a"   # 仓库自带示例参考音频，可替换为自己的音色样本
+  # 多分镜：每 100 字约 1.8 个镜头（476 字 ≈ 9 个镜头），单镜头旁白更短、单段音频更短
+  images_per_100_chars: 1.8
+  min_shots: 6
+  max_shots: 24
+  max_chars_per_chunk: 2200      # 超长章节按段落分块请求 LLM
+  silence_ms: 250                # 镜头之间的静音间隔
+  seed_base: 42                  # 镜头 seed = seed_base + shot_id，保证可复现
+  max_subtitle_chars_per_line: 16
+  style_hint: "悬疑、写实电影感，统一色调，人物形象前后一致"

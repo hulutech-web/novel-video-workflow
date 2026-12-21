@@ -130,6 +130,9 @@ body {
     position: relative;
     overflow-x: hidden;
 }
+html {
+    background: #1c1c1e;
+}
 
 .glass-effect {
     background: rgba(30, 30, 36, 0.25);
@@ -296,5 +299,687 @@ header {
 
     .lyric-tool-form textarea {
         min-height: 120px;
+    }
+}
+
+/* ---------- 新工作流控制台补充样式 ---------- */
+.nav-tab {
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    opacity: 0.85;
+}
+.nav-tab:hover {
+    background: rgba(255, 255, 255, 0.12);
+    opacity: 1;
+}
+.nav-tab.active {
+    background: rgba(255, 255, 255, 0.22);
+    border-bottom-color: #60a5fa;
+    opacity: 1;
+}
+.tab-content {
+    animation: tab-fade-in 0.2s ease;
+}
+@keyframes tab-fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+/* 让镜头列表里的原生音频控件更紧凑 */
+#pipelineShots audio,
+#recordsList audio {
+    height: 30px;
+    filter: invert(0.9) hue-rotate(180deg);
+    border-radius: 6px;
+}
+details > summary {
+    list-style: none;
+}
+details > summary::-webkit-details-marker {
+    display: none;
+}
+details > summary::before {
+    content: '\25B8';
+    margin-right: 6px;
+    color: #93c5fd;
+}
+details[open] > summary::before {
+    content: '\25BE';
+}
+
+/* ============================================================
+   青绿国潮主题 v3：薄荷/青绿水彩 + 暖橘落日 + 珊瑚点缀
+   （配色取自参考插画；标题沿用原版 ai-gradient-text 流动渐变动效）
+   ============================================================ */
+
+:root {
+    --ly-ink: #14524c;
+    --ly-ink-2: #24665d;
+    --ly-ink-3: #3f7d73;
+    --ly-teal: #1f9a8c;
+    --ly-teal-2: #2fb3a2;
+    --ly-mint: #7fdcc4;
+    --ly-mint-soft: #dcf9ee;
+    --ly-cream: #fffdf4;
+    --ly-coral: #e8755f;
+    --ly-coral-2: #d95f4a;
+    --ly-gold: #e09a3c;
+}
+
+html {
+    background: #eafcf4;
+}
+body {
+    background: transparent;
+    color: var(--ly-ink);
+}
+
+/* 旧版视频背景与影视装饰兜底隐藏 */
+.video-background,
+.background-overlay,
+.cinema-icon,
+.creative-element {
+    display: none !important;
+}
+
+/* ---------- 青绿水彩背景层 ---------- */
+.ly-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: #eafcf4;
+    pointer-events: none;
+}
+.ly-bg-img {
+    position: absolute;
+    inset: -2%;
+    background: url('/assets/bg-qinglv.jpg') center / cover no-repeat;
+    animation: ly-breathe 42s ease-in-out infinite alternate;
+    will-change: transform;
+}
+@keyframes ly-breathe {
+    0% { transform: scale(1.02) translate3d(0, 0, 0); }
+    100% { transform: scale(1.055) translate3d(-1%, -0.7%, 0); }
+}
+.ly-bg-mist {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(52% 34% at 14% 8%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 70%),
+        radial-gradient(46% 30% at 86% 6%, rgba(255, 226, 205, 0.38), rgba(255, 226, 205, 0) 72%),
+        radial-gradient(70% 40% at 50% 104%, rgba(214, 247, 234, 0.55), rgba(214, 247, 234, 0) 70%);
+    animation: ly-mist 28s ease-in-out infinite alternate;
+}
+@keyframes ly-mist {
+    0% { opacity: 0.72; transform: translate3d(0, 0, 0); }
+    100% { opacity: 1; transform: translate3d(1.2%, -0.8%, 0); }
+}
+.ly-bg-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.02) 20%,
+        rgba(240, 253, 247, 0.04) 52%,
+        rgba(213, 247, 233, 0.22) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+    .ly-bg-img,
+    .ly-bg-mist {
+        animation: none;
+    }
+}
+
+/* ---------- 头部：魏碑艺术标题 + 流动渐变动效 ---------- */
+.ly-header {
+    position: relative;
+    margin-bottom: 1.25rem;
+    padding: 1.8rem 1rem 1.45rem;
+    text-align: center;
+}
+.ly-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(56% 88% at 50% 46%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.22) 46%, rgba(255, 255, 255, 0) 74%);
+    pointer-events: none;
+}
+.ly-header::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(760px, 88%);
+    height: 1px;
+    background: linear-gradient(90deg,
+        rgba(47, 179, 162, 0) 0%,
+        rgba(47, 179, 162, 0.35) 26%,
+        rgba(232, 117, 95, 0.45) 50%,
+        rgba(47, 179, 162, 0.35) 74%,
+        rgba(47, 179, 162, 0) 100%);
+}
+.ly-header-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+.ly-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    margin-bottom: 0.65rem;
+    color: #1f7a70;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-size: 0.74rem;
+    letter-spacing: 0.42em;
+    text-indent: 0.42em;
+}
+.ly-eyebrow-line {
+    display: inline-block;
+    width: 62px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(47, 179, 162, 0), rgba(47, 179, 162, 0.75));
+}
+.ly-eyebrow-line.r {
+    background: linear-gradient(90deg, rgba(47, 179, 162, 0.75), rgba(47, 179, 162, 0));
+}
+
+.ly-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+    flex-wrap: nowrap;
+}
+
+/* 沿用原版 .ai-gradient-text 的 45° 多色流动渐变（gradient-shift），色标换成截图色板 */
+.ly-title {
+    margin: 0;
+    font-family: "Weibei SC", "Libian SC", "Xingkai SC", "STXingkai", "Kaiti SC", "STKaiti", "Songti SC", "STSong", serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 5.4vw, 4.15rem);
+    line-height: 1.14;
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+    white-space: nowrap;
+    color: #1f9a8c;
+    background: linear-gradient(45deg,
+        #e86a54, #e8993f, #d9b04a, #2fb3a2,
+        #1f9a8c, #3cc4b2, #5cc9b0, #e08a9c,
+        #e86a54, #e8993f, #2fb3a2, #1f9a8c);
+    background-size: 400% 400%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ly-gradient-shift 9s ease-in-out infinite;
+    filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.92)) drop-shadow(0 6px 16px rgba(255, 255, 255, 0.65)) drop-shadow(0 10px 22px rgba(47, 169, 155, 0.25));
+}
+@keyframes ly-gradient-shift {
+    0% { background-position: 0% 50%; }
+    25% { background-position: 50% 100%; }
+    50% { background-position: 100% 50%; }
+    75% { background-position: 50% 0%; }
+    100% { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ly-title {
+        animation: none;
+    }
+}
+
+.ly-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.15rem;
+    height: 2.95rem;
+    border-radius: 5px;
+    background: linear-gradient(148deg, #ef8068 0%, #d3553f 100%);
+    color: #fff9ee;
+    font-family: "Songti SC", "STSong", serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.18;
+    letter-spacing: 0;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 246, 232, 0.45), 0 6px 14px rgba(217, 95, 74, 0.32);
+    transform: rotate(-2.5deg);
+    animation: ly-float 5.5s ease-in-out infinite;
+    user-select: none;
+}
+.ly-seal i {
+    font-style: normal;
+}
+@keyframes ly-float {
+    0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+    50% { transform: translateY(-4px) rotate(-1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ly-seal { animation: none; }
+}
+
+.ly-brush {
+    position: relative;
+    width: min(360px, 72%);
+    height: 14px;
+    margin: 0.55rem auto 0;
+}
+.ly-brush span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-radius: 2px;
+}
+.ly-brush span:first-child {
+    top: 4px;
+    height: 2px;
+    background: linear-gradient(90deg,
+        rgba(47, 179, 162, 0) 0%,
+        rgba(47, 179, 162, 0.62) 22%,
+        rgba(232, 117, 95, 0.75) 50%,
+        rgba(47, 179, 162, 0.62) 78%,
+        rgba(47, 179, 162, 0) 100%);
+    filter: blur(0.3px);
+}
+.ly-brush span:last-child {
+    top: 9px;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    background: linear-gradient(90deg,
+        rgba(47, 179, 162, 0) 0%,
+        rgba(47, 179, 162, 0.42) 32%,
+        rgba(47, 179, 162, 0.42) 68%,
+        rgba(47, 179, 162, 0) 100%);
+}
+
+.ly-subtitle {
+    margin: 0.7rem 0 0.5rem;
+    font-family: "Kaiti SC", "STKaiti", "Songti SC", "STSong", serif;
+    font-size: clamp(1rem, 2.1vw, 1.32rem);
+    color: #1b6159;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.ly-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-family: "Songti SC", "STSong", serif;
+    font-size: 0.85rem;
+    color: #2c776d;
+    letter-spacing: 0.18em;
+}
+.ly-meta b {
+    font-weight: 400;
+    color: #7fb0a6;
+}
+
+.ly-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.9rem;
+    padding: 0.32rem 1.15rem;
+    border: 1px solid rgba(47, 169, 155, 0.42);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    color: #14524c;
+    font-family: "Songti SC", "STSong", serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(31, 143, 132, 0.14);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.ly-link i {
+    color: var(--ly-coral);
+}
+.ly-link:hover {
+    background: #ffffff;
+    border-color: rgba(232, 117, 95, 0.65);
+    color: #0f4c46;
+    transform: translateY(-1px);
+}
+
+/* ---------- 导航页签 ---------- */
+.ly-nav {
+    background: rgba(255, 255, 255, 0.74) !important;
+    border: 1px solid rgba(47, 169, 155, 0.22);
+    box-shadow: 0 12px 30px rgba(31, 143, 132, 0.14);
+}
+.nav-tab {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    letter-spacing: 0.08em;
+    color: #25685f;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    opacity: 0.92;
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+.nav-tab:hover {
+    background: rgba(127, 220, 196, 0.22);
+    color: #0f4f49;
+    opacity: 1;
+}
+.nav-tab.active {
+    background: linear-gradient(180deg, rgba(127, 220, 196, 0.42), rgba(127, 220, 196, 0.12));
+    border-bottom-color: #1f9a8c;
+    color: #0d4c46;
+    opacity: 1;
+}
+.nav-tab.active i {
+    color: var(--ly-coral);
+}
+
+/* ---------- 玻璃卡片：白色薄荷玻璃 ---------- */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.70) !important;
+    border: 1px solid rgba(47, 169, 155, 0.20);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+    box-shadow: 0 10px 30px rgba(31, 143, 132, 0.12);
+}
+.tab-content h2,
+.tab-content h3 {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    letter-spacing: 0.05em;
+}
+
+/* ---------- 全局工具类：暗色文字体系改为深青墨色 ---------- */
+.text-white { color: #14524c !important; }
+.text-gray-100 { color: #1b5a53 !important; }
+.text-gray-200 { color: #235f57 !important; }
+.text-gray-300 { color: #3b766d !important; }
+.text-gray-400 { color: #5c8b82 !important; }
+.text-gray-500 { color: #789f97 !important; }
+.text-gray-800 { color: #14524c !important; }
+.text-blue-100 { color: #0f6e65 !important; }
+.text-blue-200 { color: #1a857a !important; }
+.text-blue-300 { color: #1a978a !important; }
+.text-blue-400 { color: #178c80 !important; }
+.text-indigo-300 { color: #2d9c8e !important; }
+.text-yellow-200 { color: #b57f2b !important; }
+.text-yellow-300 { color: #c1852c !important; }
+.text-green-300 { color: #1a9a66 !important; }
+.text-green-400 { color: #158a5b !important; }
+.text-red-300 { color: #d4614f !important; }
+.text-red-400 { color: #cc5343 !important; }
+.hover\:text-blue-100:hover { color: #0d5a53 !important; }
+.hover\:text-blue-200:hover { color: #0d5a53 !important; }
+.hover\:text-blue-300:hover { color: #178c80 !important; }
+.hover\:text-white:hover { color: #0f4c46 !important; }
+.hover\:text-red-200:hover { color: #b84334 !important; }
+.hover\:text-green-100:hover { color: #0f6b4a !important; }
+.hover\:text-green-200:hover { color: #127a55 !important; }
+.hover\:text-orange-100:hover { color: #c26a2e !important; }
+.text-orange-300 { color: #d97a3f !important; }
+
+/* 彩色主按钮：青绿渐变 + 白字 */
+[class*="from-blue-500"],
+[class*="from-green-500"],
+[class*="from-emerald"] {
+    background-image: linear-gradient(90deg, #3cc4b2, #1f9a8c) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 6px 16px rgba(31, 154, 140, 0.28);
+}
+[class*="from-blue-500"]:hover,
+[class*="from-green-500"]:hover,
+[class*="from-emerald"]:hover {
+    background-image: linear-gradient(90deg, #4bd0be, #27a597) !important;
+}
+[class*="from-blue-500"] *,
+[class*="from-green-500"] *,
+[class*="from-emerald"] * {
+    color: #ffffff !important;
+}
+/* 浅色次按钮：白底青边 + 深青字 */
+[class*="from-gray-200"] {
+    background-image: linear-gradient(90deg, #ffffff, #eefbf5) !important;
+    color: #14524c !important;
+    border: 1px solid rgba(47, 169, 155, 0.28) !important;
+}
+[class*="from-gray-200"]:hover {
+    background-image: linear-gradient(90deg, #ffffff, #dcf7ec) !important;
+}
+[class*="from-gray-200"] * {
+    color: #14524c !important;
+}
+
+/* 背景色工具类 */
+.bg-white {
+    background-color: rgba(255, 255, 255, 0.66) !important;
+    border: 1px solid rgba(47, 169, 155, 0.22);
+}
+.bg-gray-800 {
+    background-color: rgba(255, 255, 255, 0.86) !important;
+    color: #14524c !important;
+    border-color: rgba(47, 169, 155, 0.32) !important;
+}
+.bg-black.bg-opacity-40,
+.bg-black.bg-opacity-30,
+.bg-black.bg-opacity-25,
+.bg-black.bg-opacity-20 {
+    background-color: rgba(226, 250, 240, 0.55) !important;
+}
+.border-white { border-color: rgba(47, 169, 155, 0.22) !important; }
+.border-gray-300,
+.border-gray-400,
+.border-gray-600 { border-color: rgba(47, 169, 155, 0.32) !important; }
+
+/* 表单控件 */
+.tab-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.tab-content select,
+.tab-content textarea {
+    background-color: rgba(255, 255, 255, 0.88) !important;
+    color: #14524c !important;
+    border: 1px solid rgba(47, 169, 155, 0.32) !important;
+    border-radius: 0.55rem;
+    box-shadow: inset 0 1px 2px rgba(31, 143, 132, 0.06);
+}
+.tab-content input::placeholder,
+.tab-content textarea::placeholder { color: #8bb0a8 !important; }
+.tab-content select option { background: #ffffff; color: #14524c; }
+.tab-content input:focus,
+.tab-content select:focus,
+.tab-content textarea:focus {
+    outline: none;
+    border-color: #2fa99b !important;
+    box-shadow: 0 0 0 3px rgba(85, 215, 190, 0.25);
+}
+
+/* 日志/代码区 */
+.console,
+.console-container,
+#pipelineLog,
+#console {
+    color: #25685f !important;
+}
+details > summary::before {
+    color: #1f9a8c;
+}
+details > summary::-webkit-details-marker { display: none; }
+#pipelineShots audio,
+#recordsList audio {
+    height: 32px;
+    filter: none;
+    border-radius: 6px;
+}
+
+/* ---------- 页脚 ---------- */
+.ly-footer {
+    border-top: 1px solid rgba(47, 169, 155, 0.22);
+    background: rgba(255, 255, 255, 0.60);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgba(31, 143, 132, 0.10);
+}
+.ly-foot-link {
+    display: inline-flex;
+    align-items: center;
+    color: #1a857a;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+.ly-foot-link:hover { color: #0f5a52; }
+.ly-foot-link.warm { color: #d97a3f; }
+.ly-foot-link.warm:hover { color: #b85f26; }
+.ly-foot-dot { color: #8fb6ad; }
+.ly-foot-qq {
+    display: inline-flex;
+    align-items: center;
+    color: #25685f;
+}
+.ly-foot-qq i { color: #1a978a; }
+
+/* ---------- 右侧卷轴 · 二维码挂件 ---------- */
+.ly-qr-dock {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 45;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    font-family: "Songti SC", "STSong", serif;
+}
+.ly-qr-tab {
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 1.15rem 0.6rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(230, 251, 242, 0.95));
+    color: #14524c;
+    border: 1px solid rgba(47, 169, 155, 0.42);
+    border-left: 2px solid #1f9a8c;
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    box-shadow: -5px 0 18px rgba(31, 143, 132, 0.20);
+    font-size: 0.86rem;
+    letter-spacing: 0.28em;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.ly-qr-tab:hover {
+    background: linear-gradient(180deg, #ffffff, #d9f8ec);
+    color: #0d4c46;
+}
+.ly-qr-tab i {
+    writing-mode: horizontal-tb;
+    color: var(--ly-coral);
+    font-size: 0.95rem;
+}
+.ly-qr-panel {
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: width 0.28s ease, opacity 0.22s ease;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(235, 252, 245, 0.98));
+    border: 1px solid rgba(47, 169, 155, 0.42);
+    border-right: none;
+    border-radius: 14px 0 0 14px;
+    box-shadow: -8px 0 28px rgba(31, 143, 132, 0.22);
+}
+.ly-qr-dock:hover .ly-qr-panel,
+.ly-qr-dock.open .ly-qr-panel {
+    width: 172px;
+    opacity: 1;
+}
+.ly-qr-inner {
+    box-sizing: border-box;
+    width: 170px;
+    padding: 14px 14px 12px;
+    text-align: center;
+}
+.ly-qr-title {
+    color: #14524c;
+    font-size: 0.92rem;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(47, 169, 155, 0.22);
+}
+.ly-qr-img {
+    width: 128px;
+    height: auto;
+    margin: 0 auto;
+    display: block;
+    border-radius: 8px;
+    border: 2px solid rgba(47, 169, 155, 0.35);
+    box-shadow: 0 6px 16px rgba(31, 143, 132, 0.22);
+}
+.ly-qr-sub {
+    margin-top: 8px;
+    color: #4f857c;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+}
+
+/* ---------- 窄屏适配 ---------- */
+@media (max-width: 640px) {
+    .ly-header {
+        padding: 1.3rem 0.75rem 1.1rem;
+    }
+    .ly-title {
+        font-size: clamp(1.55rem, 7vw, 2.25rem);
+        letter-spacing: 0.07em;
+        text-indent: 0.07em;
+    }
+    .ly-title-row {
+        gap: 0.6rem;
+    }
+    .ly-seal {
+        width: 1.85rem;
+        height: 2.55rem;
+        font-size: 0.8rem;
+    }
+    .ly-eyebrow {
+        letter-spacing: 0.24em;
+        text-indent: 0.24em;
+        gap: 0.55rem;
+    }
+    .ly-eyebrow-line {
+        width: 26px;
+    }
+    .ly-subtitle {
+        letter-spacing: 0.24em;
+        text-indent: 0.24em;
+    }
+    .ly-brush {
+        width: min(240px, 64%);
+    }
+    .nav-tab {
+        padding: 0.7rem 0.85rem;
+        font-size: 0.8rem;
+    }
+    .nav-tab i {
+        margin-right: 0.35rem;
+    }
+    .ly-qr-dock {
+        top: auto;
+        bottom: 14px;
+        transform: none;
+    }
+    .ly-qr-dock:hover .ly-qr-panel {
+        width: 0;
+        opacity: 0;
+    }
+    .ly-qr-dock.open .ly-qr-panel {
+        width: 172px;
+        opacity: 1;
     }
 }

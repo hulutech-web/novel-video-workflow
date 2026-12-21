@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>小说视频工作流控制台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f9a8c'/%3E%3Cpath d='M8 47l13-17 9 10 9-13 17 20z' fill='%23d9f8ec'/%3E%3Ccircle cx='45' cy='17' r='6' fill='%23ffb39f'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/main.css">
@@ -23,183 +24,306 @@
     </script>
 </head>
 <body class="min-h-screen">
-    <!-- 视频背景 -->
+    <!-- 柳烟水彩背景：暗绿底 + 嫩绿/黄绿水彩晕染 + 垂柳 -->
+    <div class="ly-bg" aria-hidden="true">
+        <div class="ly-bg-img"></div>
+        <div class="ly-bg-mist"></div>
+        <div class="ly-bg-veil"></div>
+    </div>
 
-    <video id="myVideo" muted autoplay loop class="video-background">
-        <source src="assets/m1.mp4" type="video/mp4">
-        <source src="assets/m2.mp4" type="video/mp4">
-        <source src="assets/m3.mp4" type="video/mp4">
-        <source src="assets/m4.mp4" type="video/mp4">
-        <source src="assets/m5.mp4" type="video/mp4">
-        <source src="assets/m6.mp4" type="video/mp4">
-        您的浏览器不支持视频标签。
-        <!-- 添加视频源 -->
-    </video>
+    <!-- Header（柳烟 · 魏碑标题） -->
+    <header class="ly-header w-full text-center relative z-20">
+        <div class="ly-header-inner">
+            <div class="ly-eyebrow">
+                <span class="ly-eyebrow-line"></span>
+                <span>AI · 小说短剧工坊</span>
+                <span class="ly-eyebrow-line r"></span>
+            </div>
 
-    <script>
-        var video = document.getElementById("myVideo");
-        var videos = ["assets/m1.mp4", "assets/m2.mp4", "assets/m3.mp4", "assets/m4.mp4", "assets/m5.mp4","assets/m6.mp4"];
-        var currentIndex = Math.floor(Math.random() * videos.length); // 随机选择起始视频
+            <div class="ly-title-row">
+                <h1 class="ly-title">小说视频工作流</h1>
+                <span class="ly-seal" aria-hidden="true"><i>小</i><i>说</i></span>
+            </div>
 
-        // 随机播放下一个视频
-        video.addEventListener("ended", function() {
-            var previousIndex = currentIndex;
-            // 随机选择下一个视频，确保不重复播放同一个视频
-            do {
-                currentIndex = Math.floor(Math.random() * videos.length);
-            } while (videos.length > 1 && currentIndex === previousIndex);
-            
-            video.src = videos[currentIndex];
-            video.load(); // 重新加载新视频源
-            video.play();
-        });
+            <div class="ly-brush" aria-hidden="true"><span></span><span></span></div>
 
-        // 初始化随机播放第一个视频
-        video.src = videos[currentIndex];
-        video.play();
-    </script>
-    <!-- SVG蒙版层 -->
-    <div class="background-overlay"></div>
-    
-    <!-- 影视创作大图标 -->
-    <div class="cinema-icon">🎦</div>
-    
-    <!-- 创作主题装饰元素 -->
-    <div class="creative-element">
-        <i class="fas fa-film"></i>
-    </div>
-    <div class="creative-element">
-        <i class="fas fa-video"></i>
-    </div>
-    <div class="creative-element">
-        <i class="fas fa-camera"></i>
-    </div>
-    <div class="creative-element">
-        <i class="fas fa-edit"></i>
-    </div>
-    <div class="creative-element">
-        <i class="fas fa-lightbulb"></i>
-    </div>
-    <div class="creative-element">
-        <i class="fas fa-music"></i>
-    </div>
-    <div class="creative-element">
-        <i class="fas fa-star"></i>
-    </div>
-    
-    <!-- Full-width Header with glass effect -->
-    <header class="w-full mb-6 text-center relative z-20 glass-effect rounded-none p-6 mx-0">
-        <h1 class="text-4xl md:text-5xl font-bold mb-2 flex items-center justify-center">
-            <i class="fas fa-clapperboard mr-2 text-6xl md:text-6xl ai-gradient-text"></i>
-            <span class="ai-gradient-text">小说视频工作流</span>
-        </h1>
-        <p class="text-2xl text-indigo-200 mb-1">AI驱动的智能内容生成系统</p>
-        <p class="text-xl text-purple-200">一键将文字转化为多媒体内容，释放创作无限可能</p>
-        <p class="text-md text-white my-2">
-            <a href="https://yadou.net/">👉探索新发现👈</a>
-        </p>
+            <p class="ly-subtitle">一纸入画 · 声影成剧</p>
+
+            <div class="ly-meta">
+                <span>分镜</span><b>·</b>
+                <span>配音</span><b>·</b>
+                <span>生图</span><b>·</b>
+                <span>字幕</span><b>·</b>
+                <span>剪映草稿</span>
+            </div>
+
+            <a href="https://yadou.net/" class="ly-link" target="_blank" rel="noopener">
+                <i class="fa-solid fa-feather-pointed mr-1"></i>探索新发现
+            </a>
+        </div>
     </header>
 
     <div class="container mx-auto px-3 py-4 max-w-6xl relative z-10">
-        <!-- Navigation Tabs - Centered layout -->
-        <div class="mb-8 glass-effect rounded-2xl overflow-hidden relative z-20">
+        <!-- Navigation Tabs -->
+        <div class="ly-nav mb-8 glass-effect rounded-2xl overflow-hidden relative z-20">
             <div class="flex flex-wrap justify-center border-b border-white border-opacity-30">
-                <button class="nav-tab active px-8 py-4 font-semibold text-sm md:text-base text-white bg-white bg-opacity-30 hover:bg-white hover:bg-opacity-40 transition-colors future-glow" onclick="switchTab('dashboard')">
-                    <i class="fas fa-film mr-2 text-lg"></i>仪表板
+                <button class="nav-tab active px-6 py-4 font-semibold text-sm md:text-base text-white transition-colors" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+                    <i class="fas fa-gauge-high mr-2"></i>仪表板
                 </button>
-
-                <button class="nav-tab px-8 py-4 font-semibold text-sm md:text-base text-gray-200 bg-transparent hover:bg-white hover:bg-opacity-30 transition-colors" onclick="switchTab('tools')">
-                    <i class="fas fa-cogs mr-2 text-lg"></i>MCP 工具
+                <button class="nav-tab px-6 py-4 font-semibold text-sm md:text-base text-white transition-colors" data-tab="pipeline" onclick="switchTab('pipeline', this)">
+                    <i class="fas fa-project-diagram mr-2"></i>新工作流
                 </button>
-                <button class="nav-tab px-8 py-4 font-semibold text-sm md:text-base text-gray-200 bg-transparent hover:bg-white hover:bg-opacity-30 transition-colors" onclick="switchTab('upload')">
-                    <i class="fas fa-file-upload mr-2 text-lg"></i>上传并处理
+                <button class="nav-tab px-6 py-4 font-semibold text-sm md:text-base text-white transition-colors" data-tab="records" onclick="switchTab('records', this)">
+                    <i class="fas fa-database mr-2"></i>成片记录
                 </button>
-                <button class="nav-tab px-8 py-4 font-semibold text-sm md:text-base text-gray-200 bg-transparent hover:bg-white hover:bg-opacity-30 transition-colors" onclick="switchTab('filemanager')">
-                    <i class="fas fa-folder mr-2 text-lg"></i>文件管理
+                <button class="nav-tab px-6 py-4 font-semibold text-sm md:text-base text-white transition-colors" data-tab="upload" onclick="switchTab('upload', this)">
+                    <i class="fas fa-file-upload mr-2"></i>上传小说
                 </button>
-                <button class="nav-tab px-8 py-4 font-semibold text-sm md:text-base text-gray-200 bg-transparent hover:bg-white hover:bg-opacity-30 transition-colors" onclick="switchTab('chapter-management')">
-                    <i class="fas fa-book mr-2 text-lg"></i>章节管理
+                <button class="nav-tab px-6 py-4 font-semibold text-sm md:text-base text-white transition-colors" data-tab="filemanager" onclick="switchTab('filemanager', this)">
+                    <i class="fas fa-folder mr-2"></i>文件管理
                 </button>
-                <button class="nav-tab px-8 py-4 font-semibold text-sm md:text-base text-gray-200 bg-transparent hover:bg-white hover:bg-opacity-30 transition-colors" onclick="switchTab('settings')">
-                    <i class="fas fa-cog mr-2 text-lg"></i>设置
+                <button class="nav-tab px-6 py-4 font-semibold text-sm md:text-base text-white transition-colors" data-tab="settings" onclick="switchTab('settings', this)">
+                    <i class="fas fa-sliders mr-2"></i>系统设置
                 </button>
-
-                <button class="nav-tab px-8 py-4 font-semibold text-sm md:text-base text-gray-200 bg-transparent hover:bg-white hover:bg-opacity-30 transition-colors" onclick="switchTab('tutorial')">
-                    <i class="fas fa-graduation-cap mr-2 text-lg"></i>教程
+                <button class="nav-tab px-6 py-4 font-semibold text-sm md:text-base text-white transition-colors" data-tab="tutorial" onclick="switchTab('tutorial', this)">
+                    <i class="fas fa-graduation-cap mr-2"></i>使用教程
                 </button>
             </div>
         </div>
 
-        <!-- Dashboard Tab -->
-        <div id="dashboard" class="tab-content active glass-effect rounded-xl p-6 mb-4 card-hover relative z-20">
-            <h2 class="text-xl font-semibold mb-4 text-white flex items-center">
-                <i class="fas fa-film mr-2 text-blue-300 text-xl"></i>工作流仪表板
-            </h2>
-            <div class="mb-4">
-                <p class="mb-3 text-base text-gray-200">使用说明:
-                    <span id="current-status" class="font-bold text-green-400">请在文件管理的input文件夹中放置小说文件，参照'小说名称/小说名称.txt'格式</span>
-                </p>
-                <div class="flex flex-wrap gap-4">
-                    <button onclick="oneClickFilm()" class="bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-6 py-3 rounded-lg transition-all duration-200 flex items-center shadow-lg hover:shadow-xl future-glow text-base">
-                        <i class="fas fa-film mr-2 text-base"></i>一键出片
+        <!-- ============ Dashboard ============ -->
+        <div id="dashboard" class="tab-content active glass-effect rounded-xl p-6 mb-4 relative z-20">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="text-xl font-semibold text-white flex items-center">
+                    <i class="fas fa-gauge-high mr-2 text-blue-300"></i>工作台总览
+                </h2>
+                <div class="flex items-center gap-3">
+                    <span id="dashHealthTime" class="text-xs text-gray-400"></span>
+                    <button onclick="refreshDashboard()" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-rotate mr-2"></i>刷新
                     </button>
-
                 </div>
             </div>
+
+            <!-- 快捷统计 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                <div class="glass-effect rounded-xl p-4 border border-white border-opacity-10">
+                    <div class="text-xs text-gray-400 mb-1"><i class="fas fa-book mr-1 text-blue-300"></i>可处理章节（input）</div>
+                    <div id="dashStatChapters" class="text-3xl font-bold text-white">—</div>
+                    <button onclick="switchTab('pipeline')" class="text-xs text-blue-300 hover:text-blue-100 mt-2">进入新工作流 <i class="fas fa-arrow-right ml-1"></i></button>
+                </div>
+                <div class="glass-effect rounded-xl p-4 border border-white border-opacity-10">
+                    <div class="text-xs text-gray-400 mb-1"><i class="fas fa-database mr-1 text-indigo-300"></i>成片记录（数据库）</div>
+                    <div id="dashStatRecords" class="text-3xl font-bold text-white">—</div>
+                    <div id="dashStatRecordsSub" class="text-xs text-gray-400 mt-2">—</div>
+                </div>
+                <div class="glass-effect rounded-xl p-4 border border-white border-opacity-10">
+                    <div class="text-xs text-gray-400 mb-1"><i class="fas fa-spinner mr-1 text-yellow-300"></i>运行中任务</div>
+                    <div id="dashStatJobs" class="text-3xl font-bold text-white">—</div>
+                    <div class="text-xs text-gray-400 mt-2">同一时间只建议运行一个生图/配音任务</div>
+                </div>
+            </div>
+
+            <div id="dashCurrentJob" class="mb-5 glass-effect rounded-xl p-3 border border-white border-opacity-10"></div>
+
+            <!-- 服务状态 -->
+            <h3 class="text-base font-semibold text-white mb-3 flex items-center">
+                <i class="fas fa-plug mr-2 text-blue-300"></i>依赖服务状态
+            </h3>
+            <div id="dashServices" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+                <div class="text-xs text-gray-400">正在检查服务…</div>
+            </div>
+
+            <!-- 最近任务 -->
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-base font-semibold text-white flex items-center">
+                    <i class="fas fa-clock-rotate-left mr-2 text-blue-300"></i>最近任务
+                </h3>
+                <span class="text-xs text-gray-400">仅保留本次服务启动后的任务记录；历史输出可在「成片记录」查看</span>
+            </div>
+            <div id="dashRecentJobs" class="space-y-2 mb-5"></div>
+
+            <!-- 快速入口 -->
+            <div class="flex flex-wrap gap-3">
+                <button onclick="switchTab('pipeline')" class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-lg">
+                    <i class="fas fa-play mr-2"></i>开始新工作流
+                </button>
+                <button onclick="switchTab('upload')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-5 py-2.5 rounded-lg text-sm">
+                    <i class="fas fa-file-upload mr-2"></i>上传小说
+                </button>
+                <button onclick="switchTab('records')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-5 py-2.5 rounded-lg text-sm">
+                    <i class="fas fa-database mr-2"></i>查看成片记录
+                </button>
+                <button onclick="switchTab('filemanager')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-5 py-2.5 rounded-lg text-sm">
+                    <i class="fas fa-folder-open mr-2"></i>文件管理
+                </button>
+            </div>
         </div>
 
+        <!-- ============ New Pipeline ============ -->
+        <div id="pipeline" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden relative z-20">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="text-xl font-semibold text-white flex items-center">
+                    <i class="fas fa-project-diagram mr-2 text-blue-300"></i>新工作流
+                    <span class="text-xs font-normal text-gray-300 ml-3">S1 准备 → S2 分镜 → S3 配音 → S4 生图 → S5 字幕 → S6 数据库 → S7 剪映草稿</span>
+                </h2>
+                <button onclick="refreshPipelineHealth()" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-3 py-1.5 rounded-lg text-xs">
+                    <i class="fas fa-rotate mr-1"></i>刷新服务状态
+                </button>
+            </div>
+            <div id="pipelineHealth" class="flex flex-wrap items-center gap-2 mb-5"></div>
 
+            <!-- 表单 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm text-gray-200 mb-1">章节（input 目录）</label>
+                    <select id="pipelineChapter" class="w-full bg-gray-800 bg-opacity-70 text-white rounded px-3 py-2 text-sm border border-gray-600"></select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-200 mb-1">或手动填写章节路径</label>
+                    <input id="pipelineChapterManual" type="text" placeholder="input/幽灵客栈/chapter_02" class="w-full bg-gray-800 bg-opacity-70 text-white rounded px-3 py-2 text-sm border border-gray-600">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-200 mb-1">输出目录（留空自动：output/小说/章节）</label>
+                    <input id="pipelineOutputDir" type="text" placeholder="自动" class="w-full bg-gray-800 bg-opacity-70 text-white rounded px-3 py-2 text-sm border border-gray-600">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-200 mb-1">图片尺寸</label>
+                    <select id="pipelineSize" class="w-full bg-gray-800 bg-opacity-70 text-white rounded px-3 py-2 text-sm border border-gray-600">
+                        <option value="draft">draft 512x896（快，约 60s/张）</option>
+                        <option value="final">final 768x1344（约 110s/张）</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-200 mb-1">镜头数（留空自动）</label>
+                    <input id="pipelineShotCount" type="number" min="1" max="60" placeholder="自动（约 1.8 镜/100 字，6~24）" class="w-full bg-gray-800 bg-opacity-70 text-white rounded px-3 py-2 text-sm border border-gray-600">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-200 mb-1">风格提示（留空用 config.yaml 的 style_hint）</label>
+                    <input id="pipelineStyle" type="text" placeholder="悬疑、写实电影感，统一色调，人物形象前后一致" class="w-full bg-gray-800 bg-opacity-70 text-white rounded px-3 py-2 text-sm border border-gray-600">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-200 mb-1">起始阶段</label>
+                    <select id="pipelineFrom" class="w-full bg-gray-800 bg-opacity-70 text-white rounded px-3 py-2 text-sm border border-gray-600">
+                        <option value="">S1 开始</option>
+                        <option value="S2">S2 分镜</option>
+                        <option value="S3">S3 配音</option>
+                        <option value="S4">S4 生图</option>
+                        <option value="S5">S5 字幕</option>
+                        <option value="S6">S6 数据库</option>
+                        <option value="S7">S7 剪映</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-200 mb-1">结束阶段</label>
+                    <select id="pipelineTo" class="w-full bg-gray-800 bg-opacity-70 text-white rounded px-3 py-2 text-sm border border-gray-600">
+                        <option value="">S7 结束</option>
+                        <option value="S2">S2 分镜</option>
+                        <option value="S3">S3 配音</option>
+                        <option value="S4">S4 生图</option>
+                        <option value="S5">S5 字幕</option>
+                        <option value="S6">S6 数据库</option>
+                        <option value="S7">S7 剪映</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <label class="flex items-center text-sm text-gray-200 mr-4 mb-2">
+                        <input id="pipelineForce" type="checkbox" class="mr-2"> 强制重做
+                    </label>
+                    <label class="flex items-center text-sm text-gray-200 mb-2" title="勾选后跳过 S6 写数据库">
+                        <input id="pipelineSkipDB" type="checkbox" class="mr-2"> 跳过数据库记录
+                    </label>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 mb-4">
+                <button id="pipelineStartBtn" onclick="startPipeline()" class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-6 py-2 rounded-lg transition-all duration-200 shadow-lg text-sm font-semibold">
+                    <i class="fas fa-play mr-2"></i>开始执行
+                </button>
+                <span id="pipelineStatusText" class="text-sm text-gray-200"></span>
+            </div>
+            <div class="mb-4">
+                <div class="w-full h-2 bg-black bg-opacity-40 rounded-full overflow-hidden">
+                    <div id="pipelineProgressBar" class="h-2 rounded-full transition-all duration-500 bg-gradient-to-r from-blue-500 to-indigo-500" style="width:0%"></div>
+                </div>
+                <div id="pipelineProgressText" class="text-xs text-gray-300 mt-1">尚未运行任务</div>
+            </div>
 
-        <!-- Tools Tab -->
-        <div id="tools" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden card-hover relative z-20">
-            <h2 class="text-xl font-semibold mb-4 text-white flex items-center">
-                <i class="fas fa-cogs mr-2 text-blue-300 text-xl"></i>MCP 工具
-            </h2>
-            <div id="tools-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="pipelineResult" class="mb-4"></div>
+            <div id="pipelineStages" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-200 mb-2"><i class="fas fa-clapperboard mr-1 text-blue-300"></i>镜头进度（缩略图 / 配音）</h3>
+                    <div id="pipelineShots" class="max-h-[28rem] overflow-y-auto text-sm text-gray-200 pr-1"></div>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-200 mb-2"><i class="fas fa-terminal mr-1 text-blue-300"></i>实时日志</h3>
+                    <div id="pipelineLog" class="console h-[28rem] overflow-y-auto p-4 glass-effect bg-black bg-opacity-40 rounded-xl text-xs font-mono text-gray-200"></div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-semibold text-gray-200 mb-2"><i class="fas fa-clock-rotate-left mr-1 text-blue-300"></i>最近任务（点击「查看」可切换查看进度与日志）</h3>
+                <div id="pipelineHistory" class="space-y-2"></div>
+            </div>
         </div>
 
-        <!-- Upload Tab -->
-        <div id="upload" class="tab-content glass-effect rounded-2xl p-8 mb-6 hidden card-hover relative z-20">
-            <h2 class="text-2xl font-bold mb-6 text-white flex items-center">
-                <i class="fas fa-file-upload mr-3 text-blue-300 text-2xl"></i>上传文件夹并处理
+        <!-- ============ Records ============ -->
+        <div id="records" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden relative z-20">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="text-xl font-semibold text-white flex items-center">
+                    <i class="fas fa-database mr-2 text-blue-300"></i>成片记录
+                    <span class="text-xs font-normal text-gray-300 ml-3">来自数据库（S6_database 写入）：项目 → 章节 → 镜头</span>
+                </h2>
+                <button onclick="loadRecords()" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-4 py-2 rounded-lg text-sm">
+                    <i class="fas fa-rotate mr-2"></i>刷新
+                </button>
+            </div>
+            <div id="recordsList"></div>
+        </div>
+
+        <!-- ============ Upload ============ -->
+        <div id="upload" class="tab-content glass-effect rounded-2xl p-8 mb-6 hidden relative z-20">
+            <h2 class="text-2xl font-bold mb-2 text-white flex items-center">
+                <i class="fas fa-file-upload mr-3 text-blue-300 text-2xl"></i>上传小说
             </h2>
+            <p class="text-sm text-gray-300 mb-6">上传后文件会保存到 <code class="text-blue-200">input/</code> 目录，然后到「新工作流」页选择章节即可开始生成。</p>
             <div class="upload-area border-2 border-dashed border-gray-400 rounded-xl p-12 text-center mb-6 glass-effect hover:border-gray-300 transition-all duration-200 cursor-pointer future-glow" id="folderUploadArea">
                 <i class="fas fa-cloud-upload text-4xl text-gray-400 mb-4"></i>
                 <p class="text-lg text-white mb-2 font-medium">拖放文件夹到此处或点击选择</p>
-                <p class="text-base text-gray-300">支持文件夹上传，标准格式为'小说名/小说名.txt'</p>
+                <p class="text-base text-gray-300">标准目录格式：<code>小说名/chapter_XX/chapter_XX.txt</code></p>
                 <p class="text-sm text-yellow-200 mt-2">注意：浏览器会显示安全提示，仅在信任本站点时上传</p>
                 <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" onchange="handleFolderUpload(this.files)" />
             </div>
-            <div class="flex flex-wrap gap-4">
+            <div class="flex flex-wrap gap-4 items-center">
                 <button onclick="document.getElementById('folderInput').click()" class="bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-6 py-3 rounded-lg transition-all duration-200 flex items-center shadow-lg hover:shadow-xl future-glow text-base">
-                    <i class="fas fa-folder-open mr-2 text-base"></i>选择文件夹
+                    <i class="fas fa-folder-open mr-2"></i>选择文件夹
                 </button>
-                <button onclick="processFolder()" class="bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-6 py-3 rounded-lg transition-all duration-200 flex items-center shadow-lg hover:shadow-xl future-glow text-base">
-                    <i class="fas fa-cogs mr-2 text-base"></i>处理上传的文件夹
+                <button id="uploadNextBtn" onclick="uploadGoPipeline()" class="hidden bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-6 py-3 rounded-lg transition-all duration-200 flex items-center shadow-lg text-base">
+                    <i class="fas fa-arrow-right mr-2"></i>上传完成，前往新工作流
                 </button>
             </div>
-            <p id="uploadStatus" class="mt-6 text-xl text-gray-200"></p>
+            <p id="uploadStatus" class="mt-6 text-base text-gray-200"></p>
         </div>
 
-        <!-- File Manager Tab -->
-        <div id="filemanager" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden card-hover relative z-20">
+        <!-- ============ File Manager ============ -->
+        <div id="filemanager" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden relative z-20">
             <h2 class="text-xl font-semibold mb-4 text-white flex items-center">
                 <i class="fas fa-folder mr-2 text-blue-300 text-xl"></i>文件管理
             </h2>
             <div class="file-manager-container">
                 <div class="file-nav mb-4 flex flex-wrap gap-3 justify-center">
-                    <button onclick="changeDirectory('./input')" class="btn-dir bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-5 py-2 rounded-md transition-all duration-200 flex items-center shadow-md hover:shadow-lg future-glow text-sm">
+                    <button onclick="changeDirectory('./input')" class="btn-dir bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-5 py-2 rounded-md transition-all duration-200 flex items-center shadow-md hover:shadow-lg text-sm">
                         <i class="fas fa-folder mr-2 text-sm"></i>输入目录 (./input)
                     </button>
-                    <button onclick="changeDirectory('./output')" class="btn-dir bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-5 py-2 rounded-md transition-all duration-200 flex items-center shadow-md hover:shadow-lg future-glow text-sm">
+                    <button onclick="changeDirectory('./output')" class="btn-dir bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-5 py-2 rounded-md transition-all duration-200 flex items-center shadow-md hover:shadow-lg text-sm">
                         <i class="fas fa-folder mr-2 text-sm"></i>输出目录 (./output)
                     </button>
                 </div>
                 <div class="file-actions mb-4 text-center">
                     <div class="upload-section inline-block">
                         <input type="file" id="fileUpload" onchange="handleFileUpload(this.files)" class="hidden" />
-                        <button onclick="document.getElementById('fileUpload').click()" class="bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-5 py-2 rounded-md transition-all duration-200 flex items-center shadow-md hover:shadow-lg future-glow text-sm">
-                            <i class="fas fa-upload mr-2 text-sm"></i>上传文件
+                        <button onclick="document.getElementById('fileUpload').click()" class="bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-800 px-5 py-2 rounded-md transition-all duration-200 flex items-center shadow-md hover:shadow-lg text-sm">
+                            <i class="fas fa-upload mr-2 text-sm"></i>上传文件到当前目录（仅 input）
                         </button>
                     </div>
                 </div>
@@ -207,259 +331,165 @@
             </div>
         </div>
 
-        <!-- Chapter Management Tab -->
-        <div id="chapter-management" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden card-hover relative z-20">
+        <!-- ============ Settings ============ -->
+        <div id="settings" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden relative z-20">
             <h2 class="text-xl font-semibold mb-4 text-white flex items-center">
-                <i class="fas fa-book mr-2 text-blue-300 text-xl"></i>章节管理
+                <i class="fas fa-sliders mr-2 text-blue-300 text-xl"></i>系统设置
+                <span class="text-xs font-normal text-gray-300 ml-3">当前生效的 config.yaml（只读）</span>
             </h2>
-            
-            <div class="flex flex-col lg:flex-row gap-6">
-                <!-- 章节列表侧栏 -->
-                <div class="w-full lg:w-1/3">
-                    <div class="mb-4 flex gap-3">
-                        <button onclick="loadChaptersList()" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-4 py-2 rounded-lg transition-all duration-200 future-glow">
-                            <i class="fas fa-sync mr-2"></i>刷新
-                        </button>
-                        <button onclick="regenerateChapterScenes()" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-4 py-2 rounded-lg transition-all duration-200 future-glow">
-                            <i class="fas fa-redo mr-2"></i>重试章节
-                        </button>
-                    </div>
-                    <div id="chaptersList" class="glass-effect rounded-xl p-4 h-96 overflow-y-auto">
-                        <p class="text-gray-400 text-center py-4">加载中...</p>
-                    </div>
-                </div>
-                
-                <!-- 场景列表主区域 -->
-                <div class="w-full lg:w-2/3">
-                    <div class="mb-4">
-                        <h3 id="selectedChapterTitle" class="text-lg font-medium text-white">请选择章节</h3>
-                        <div class="flex gap-3 mt-2">
-                            <button onclick="refreshScenesList()" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-4 py-2 rounded-lg transition-all duration-200 future-glow">
-                                <i class="fas fa-sync mr-2"></i>刷新场景
-                            </button>
-                        </div>
-                    </div>
-                    <div id="scenesList" class="glass-effect rounded-xl p-4 h-96 overflow-y-auto">
-                        <p class="text-gray-400 text-center py-4">请先选择一个章节</p>
-                    </div>
-                </div>
-            </div>
+            <div id="settingsConfig"></div>
         </div>
 
-        <!-- Settings Tab -->
-        <div id="settings" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden card-hover relative z-20">
+        <!-- ============ Tutorial ============ -->
+        <div id="tutorial" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden relative z-20">
             <h2 class="text-xl font-semibold mb-4 text-white flex items-center">
-                <i class="fas fa-cog mr-2 text-blue-300 text-xl"></i>设置
+                <i class="fas fa-graduation-cap mr-2 text-blue-300 text-xl"></i>使用教程
             </h2>
-            <div class="mb-6">
-                <h3 class="text-lg font-semibold mb-3 text-white flex items-center">
-                    <i class="fas fa-palette mr-2 text-blue-300"></i>风格设置
-                </h3>
-                <div class="glass-effect rounded-xl p-5">
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-300 mb-2">选择出图风格模板:</label>
-                        <select id="styleTemplateSelect" class="w-full md:w-64 px-4 py-3 bg-black bg-opacity-30 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">默认风格</option>
-                        </select>
-                        <p class="mt-2 text-xs text-gray-400">选择不同的风格模板会影响最终的图像生成效果，例如悬疑、浪漫、科幻、国画等风格</p>
-                    </div>
-                    <div class="flex flex-wrap gap-4">
-                        <button onclick="saveStyleSetting()" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-3 rounded-lg transition-all duration-200 future-glow">
-                            <i class="fas fa-save mr-2"></i>保存风格设置
-                        </button>
-                    </div>
+            <div class="tutorial space-y-5">
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-medium text-white flex items-center">
+                        <i class="fas fa-list-ol mr-2 text-blue-300"></i>新工作流 7 个阶段
+                    </h3>
+                    <ul class="list-disc pl-6 mt-3 space-y-2 text-sm text-gray-200">
+                        <li><b>S1 准备章节</b>：读取 <code>input/小说名/chapter_XX/chapter_XX.txt</code>，统计字数。</li>
+                        <li><b>S2 分镜与提示词</b>：按句子/分句把正文切成镜头旁白，逐镜头调用本地 LM Studio（Z-Image-Engineer-V6）生成英文绘图提示词，画风前缀自动统一。</li>
+                        <li><b>S3 配音</b>：IndexTTS 2.5 CLI 批量为每个镜头生成 wav（串行执行，带跨进程锁，避免 MPS 显存吃满）。</li>
+                        <li><b>S4 生图</b>：Ming-Image sd-server 为每个镜头生成竖版图片（draft 512x896 较快，final 768x1344 较慢）。</li>
+                        <li><b>S5 字幕与时间轴</b>：按每条 wav 实测时长生成 SRT 字幕与 <code>timeline.json</code>。</li>
+                        <li><b>S6 记录数据库</b>：把项目 / 章节 / 每个镜头记录写入 SQLite，可在「成片记录」页查看。</li>
+                        <li><b>S7 剪映草稿</b>：按时间轴生成剪映草稿（图片轨 + 音频轨 + 字幕轨），自动安装到本机剪映草稿目录。</li>
+                    </ul>
                 </div>
-            </div>
-            
-            <div class="mb-6">
-                <h3 class="text-lg font-semibold mb-3 text-white flex items-center">
-                    <i class="fas fa-sliders-h mr-2 text-blue-300"></i>通用设置
-                </h3>
-                <div class="glass-effect rounded-xl p-5">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">图像宽度</label>
-                            <input type="number" id="imageWidth" value="512" min="100" max="2000" class="w-full px-4 py-3 bg-black bg-opacity-30 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">图像高度</label>
-                            <input type="number" id="imageHeight" value="896" min="100" max="2000" class="w-full px-4 py-3 bg-black bg-opacity-30 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">图像质量</label>
-                            <select id="imageQuality" class="w-full px-4 py-3 bg-black bg-opacity-30 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="high">高质量</option>
-                                <option value="medium">中等质量</option>
-                                <option value="low">低质量</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">线程数</label>
-                            <input type="number" id="threadCount" value="4" min="1" max="16" class="w-full px-4 py-3 bg-black bg-opacity-30 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-4">
-                        <button onclick="saveGeneralSettings()" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-2 rounded-lg transition-all duration-200 future-glow">
-                            <i class="fas fa-save mr-2"></i>保存设置
-                        </button>
-                        <button onclick="resetSettings()" class="bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white px-6 py-2 rounded-lg transition-all duration-200 future-glow">
-                            <i class="fas fa-redo mr-2"></i>重置设置
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Tutorial Tab -->
-        <div id="tutorial" class="tab-content glass-effect rounded-xl p-6 mb-4 hidden card-hover relative z-20">
-            <h2 class="text-xl font-semibold mb-4 text-white flex items-center">
-                <i class="fas fa-graduation-cap mr-2 text-blue-300 text-xl"></i>教程
-            </h2>
-            <div class="tutorial space-y-6">
-                <div class="tutorial-section glass-effect rounded-xl p-6">
+                <div class="glass-effect rounded-xl p-6">
                     <h3 class="text-lg font-medium text-white flex items-center">
-                        <i class="fas fa-info-circle mr-2 text-blue-300 text-base"></i>入门指南
+                        <i class="fas fa-plug mr-2 text-blue-300"></i>开始前准备
                     </h3>
-                    <ul class="list-disc pl-6 mt-3 space-y-2 text-base text-gray-200">
-                        <li>此控制台允许您管理和执行 MCP 服务</li>
-                        <li>使用 MCP 工具标签页查看和执行单个工具</li>
-                        <li>使用上传并处理标签页上传文件夹并运行整个工作流</li>
-                        <li>使用文件管理标签页管理input和output目录中的文件</li>
-                        <li>在每个部分底部的控制台中监视进度</li>
+                    <ul class="list-disc pl-6 mt-3 space-y-2 text-sm text-gray-200">
+                        <li>打开 <b>LM Studio</b>，加载模型并开启本地服务（默认端口 1234），把 <code>config.yaml</code> 的 <code>services.lmstudio.model</code> 设为实际模型 id。</li>
+                        <li>准备生图服务：从 stable-diffusion.cpp releases 下载 <code>sd-server</code> 放到 <code>./bin/sd-server</code>，执行 <code>./scripts/sdserver/download-models.sh</code> 下载模型，再执行 <code>./scripts/sdserver/start-sdserver.sh</code> 启动（默认 <code>127.0.0.1:1235</code>）。</li>
+                        <li>准备配音服务：克隆 <code>index-tts</code> 到 <code>~/index-tts</code>，执行 <code>uv sync --all-extras</code> 并下载 IndexTTS-2.5 权重到 <code>checkpoints/</code>；批量脚本 <code>scripts/index_tts/batch_synth_v25.py</code> 随仓库自带，由工作流自动调用，无需手动常驻。</li>
+                        <li>路径与默认不同时，在 <code>config.local.yaml</code> 里设置 <code>services.indextts.project_dir</code> 等覆盖项（不入库）。</li>
+                        <li>运行 <code>./scripts/check-env.sh</code> 一键自检，详细步骤见 README「安装依赖服务」。</li>
+                        <li>小说文件放到 <code>input/小说名/chapter_XX/chapter_XX.txt</code>，也可以在「上传小说」页整文件夹上传。</li>
+                        <li>在「仪表板」或「新工作流」页顶部查看服务状态，红灯表示该服务不可用，提示里会给出对应启动命令。</li>
                     </ul>
                 </div>
-                
-                <div class="tutorial-section glass-effect rounded-xl p-6">
+
+                <div class="glass-effect rounded-xl p-6">
                     <h3 class="text-lg font-medium text-white flex items-center">
-                        <i class="fas fa-cogs mr-2 text-blue-300 text-base"></i>执行单个工具
+                        <i class="fas fa-play mr-2 text-blue-300"></i>运行与断点续跑
                     </h3>
-                    <ul class="list-disc pl-6 mt-3 space-y-2 text-base text-gray-200">
-                        <li>导航到 MCP 工具标签页</li>
-                        <li>您将看到所有可用 MCP 工具的列表</li>
-                        <li>点击任何工具上的"执行"按钮单独运行它</li>
-                        <li>在控制台中监视执行日志</li>
+                    <ul class="list-disc pl-6 mt-3 space-y-2 text-sm text-gray-200">
+                        <li>在「新工作流」页选择章节、图片尺寸、镜头数（可留空自动），点击「开始执行」。</li>
+                        <li>页面会实时显示阶段卡片、总进度条、每个镜头的配音/图片状态（含缩略图与音频播放）以及实时日志。</li>
+                        <li>已完成的阶段与镜头记录在 <code>manifest.json</code> 中，下次运行会自动跳过；只想补生图或字幕时，把「起始阶段」设为 S4/S5 即可。</li>
+                        <li>勾选「强制重做」会忽略已完成状态重新生成；勾选「跳过数据库记录」则不做 S6。</li>
+                        <li>测试时建议把镜头数填 3，避免一次生成太多张图片耗时过长。</li>
                     </ul>
                 </div>
-                
-                <div class="tutorial-section glass-effect rounded-xl p-6">
+
+                <div class="glass-effect rounded-xl p-6">
                     <h3 class="text-lg font-medium text-white flex items-center">
-                        <i class="fas fa-file-upload mr-2 text-blue-300 text-base"></i>处理整个文件夹
+                        <i class="fas fa-share mr-2 text-green-300"></i>剪映草稿
                     </h3>
-                    <ul class="list-disc pl-6 mt-3 space-y-2 text-base text-gray-200">
-                        <li>转到上传并处理标签页</li>
-                        <li>拖放文件夹或点击选择一个文件夹</li>
-                        <li>点击"处理上传的文件夹"开始工作流</li>
-                        <li>在控制台中监视进度</li>
+                    <ul class="list-disc pl-6 mt-3 space-y-2 text-sm text-gray-200">
+                        <li>S7 会把草稿生成到 <code>output/小说/章节/jianying/项目名/</code>，并复制到 <code>~/Movies/JianyingPro/User Data/Projects/com.lveditor.draft/项目名/</code>。</li>
+                        <li><b>安装前请先关闭剪映</b>：如果剪映正打开着同名草稿，会把旧草稿回写覆盖新安装的草稿。</li>
+                        <li>草稿内的图片/音频路径会被重写到剪映草稿目录内（剪映是沙盒应用，读不到代码目录下的文件）。</li>
+                        <li>如果草稿被覆盖或需要重装，在「新工作流」页结果卡片点「重新导入剪映草稿」，或在「文件管理 → 输出目录」里对 <code>chapter_XX</code> 点「重新导入剪映」。</li>
                     </ul>
                 </div>
-                
-                <div class="tutorial-section glass-effect rounded-xl p-6">
+
+                <div class="glass-effect rounded-xl p-6">
                     <h3 class="text-lg font-medium text-white flex items-center">
-                        <i class="fas fa-folder mr-2 text-purple-300 text-base"></i>文件管理
+                        <i class="fas fa-circle-info mr-2 text-yellow-300"></i>常见问题
                     </h3>
-                    <ul class="list-disc pl-6 mt-3 space-y-2 text-base text-gray-200">
-                        <li>转到文件管理标签页</li>
-                        <li>使用顶部按钮切换到输入(input)或输出(output)目录</li>
-                        <li>点击文件名可预览文本文件内容</li>
-                        <li>点击删除按钮可删除文件或目录</li>
-                        <li>使用上传按钮可上传新文件</li>
-                    </ul>
-                </div>
-                
-                <div class="tutorial-section glass-effect rounded-xl p-6">
-                    <h3 class="text-lg font-medium text-white flex items-center">
-                        <i class="fas fa-chart-bar mr-2 text-red-300 text-base"></i>监控进度
-                    </h3>
-                    <ul class="list-disc pl-6 mt-3 space-y-2 text-base text-gray-200">
-                        <li>控制台显示来自 MCP 工具的实时日志</li>
-                        <li>绿色文本表示信息消息</li>
-                        <li>亮绿色文本表示成功消息</li>
-                        <li>红色文本表示错误消息</li>
+                    <ul class="list-disc pl-6 mt-3 space-y-2 text-sm text-gray-200">
+                        <li><b>启动报 8080 被占用</b>：已有旧进程在跑，先访问 http://localhost:8080 确认，或 <code>lsof -nP -iTCP:8080 -sTCP:LISTEN</code> 找到 PID 后结束。</li>
+                        <li><b>剪映草稿里只有字幕 / 素材丢失</b>：请先完全退出剪映，再到「成片记录」或「文件管理」里点「重新导入剪映」。</li>
+                        <li><b>生成图片很慢</b>：draft 512x896 约 1 分钟/张，final 768x1344 约 2 分钟/张，属于本机算力正常水平。</li>
+                        <li><b>IndexTTS 卡顿</b>：S3 已串行执行并加跨进程锁，请勿同时启动多个配音任务。</li>
+                        <li><b>修改参数</b>：编辑项目根目录的 <code>config.yaml</code>（本机私有路径写 <code>config.local.yaml</code>），重新运行任务即可生效；当前配置可在「系统设置」页查看。</li>
                     </ul>
                 </div>
             </div>
         </div>
 
-        <!-- Console -->
-        <div class="console-container glass-effect text-blue-300 font-mono rounded-2xl p-8 mb-6 relative z-20">
-            <h3 class="text-xl font-bold mb-4 text-white flex items-center">
-                <i class="fas fa-terminal mr-2 text-blue-300 text-lg"></i>实时日志控制台
+        <!-- 全局日志控制台 -->
+        <div class="console-container glass-effect text-blue-300 font-mono rounded-2xl p-6 mb-6 relative z-20">
+            <h3 class="text-lg font-bold mb-3 text-white flex items-center">
+                <i class="fas fa-terminal mr-2 text-blue-300"></i>全局日志（命令行 / MCP 任务）
+                <span class="text-xs font-normal text-gray-300 ml-3">新工作流任务日志请在「新工作流」页查看</span>
             </h3>
-            <div id="console" class="console h-72 overflow-y-auto p-5 glass-effect rounded-xl text-sm"></div>
+            <div id="console" class="console h-48 overflow-y-auto p-4 glass-effect bg-black bg-opacity-40 rounded-xl text-xs"></div>
         </div>
-        
-        <!-- Footer with copyright -->
+
+        <!-- Footer -->
         <footer class="mt-12 text-center relative z-20">
-            <div class="glass-effect rounded-2xl p-6 mx-4">
-                <!-- 联系方式和链接 -->
-                <div class="flex flex-wrap justify-center items-center gap-6 mb-4">
-                    <!-- GitHub 链接 -->
-                    <a href="https://github.com/hulutech-web/novel-video-workflow"
-                       target="_blank"
-                       class="flex items-center text-blue-300 hover:text-blue-100 transition-colors duration-200">
-                        <i class="fab fa-github mr-2 text-lg"></i>
-                        <span class="text-sm">GitHub 项目</span>
+            <div class="ly-footer rounded-2xl px-6 py-4 mx-4">
+                <div class="flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm">
+                    <a href="https://github.com/hulutech-web/novel-video-workflow" target="_blank" class="ly-foot-link">
+                        <i class="fab fa-github mr-2 text-base"></i><span>GitHub 项目</span>
                     </a>
-
-                    <!-- 邮箱联系方式 -->
-                    <a href="mailto:yuanhaozhuzhu@hotmail.com"
-                       class="flex items-center text-orange-300 hover:text-orange-100 transition-colors duration-200">
-                        <i class="fas fa-envelope mr-2 text-sm"></i>
-                        <span class="text-sm">yuanhaozhuzhu@hotmail.com</span>
+                    <span class="ly-foot-dot">·</span>
+                    <a href="mailto:yuanhaozhuzhu@hotmail.com" class="ly-foot-link warm">
+                        <i class="fas fa-envelope mr-2 text-xs"></i><span>yuanhaozhuzhu@hotmail.com</span>
                     </a>
+                    <span class="ly-foot-dot">·</span>
+                    <span class="ly-foot-qq">
+                        <i class="fab fa-qq mr-2"></i><span>QQ 交流群：1053223644</span>
+                    </span>
                 </div>
-
-                <!-- QQ群信息（包含二维码） -->
-                <div class="mt-4 pt-4 border-t border-gray-600 border-opacity-30">
-                    <p class="text-xs text-gray-400 mb-2 text-center">
-                        <i class="fab fa-qq mr-1 text-blue-400"></i>
-                        <span>QQ交流群: 1053223644</span>
-                    </p>
-                    <div class="flex justify-center mb-2">
-                        <img src="/assets/qrcode_1772414579837.jpg"
-                             alt="QQ群二维码"
-                             class="w-32 h-auto rounded-lg shadow-lg"
-                             title="扫描二维码加入QQ群">
-                    </div>
-                    <p class="text-xs text-gray-500 text-center">
-                        扫一扫二维码，加入群聊
-                    </p>
-                </div>
-
-                <!-- 版权信息（放在最下方） -->
-                <p class="text-sm text-white mt-4">© 2026 小说视频工作流系统. 版权所有.</p>
+                <p class="text-xs text-gray-400 mt-3">© 2026 小说视频工作流系统 · 版权所有</p>
             </div>
         </footer>
-
-
     </div>
 
-    <!-- 引用外部JavaScript文件 -->
+    <!-- 右侧柳叶卷轴 · 二维码挂件 -->
+    <div id="gfQrDock" class="ly-qr-dock">
+        <button type="button" class="ly-qr-tab" onclick="toggleQrDock()" title="扫码加入交流群">
+            <i class="fa-solid fa-qrcode"></i><span>交流群</span>
+        </button>
+        <div class="ly-qr-panel">
+            <div class="ly-qr-inner">
+                <div class="ly-qr-title">扫码入群</div>
+                <img src="/assets/qrcode_1772414579837.jpg" alt="QQ群二维码" class="ly-qr-img" title="扫描二维码加入QQ群">
+                <div class="ly-qr-sub">QQ 群<br>1053223644</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 外部 JavaScript -->
     <script src="/js/common.js"></script>
+    <script src="/js/dashboard.js"></script>
+    <script src="/js/pipeline.js"></script>
+    <script src="/js/records.js"></script>
     <script src="/js/fileManager.js"></script>
-    <script src="/js/tools.js"></script>
     <script src="/js/settings.js"></script>
-    <script src="/js/sceneManagement.js"></script>
     <script src="/js/upload.js"></script>
-
     <script>
-        // 初始化 - 加载工具列表
-        window.onload = function() {
-            // 在初始状态下加载工具列表
-            if (document.querySelector('.nav-tab.active').textContent.includes('MCP 工具')) {
-                loadToolsList();
-            }
+        window.addEventListener('DOMContentLoaded', function () {
+            if (typeof initDashboard === 'function') initDashboard();
+            if (typeof initPipelineUI === 'function') initPipelineUI();
 
-            // 加载风格模板选择器
-            loadStyleTemplates();
-            
-            // 加载保存的设置
-            loadSavedSettings();
-        };
+            // 恢复上次所在的页签（优先 URL hash，其次 localStorage，默认仪表板）
+            let saved = 'dashboard';
+            try {
+                const hash = (window.location.hash || '').replace(/^#/, '');
+                if (hash && document.getElementById(hash)) {
+                    saved = hash;
+                } else {
+                    saved = localStorage.getItem('active_tab') || 'dashboard';
+                }
+            } catch (e) { /* ignore */ }
+            if (saved !== 'dashboard' && document.getElementById(saved)) {
+                switchTab(saved);
+            }
+            // 避免通过 #hash 深链进入时浏览器自动滚动到页签位置（始终回到顶部，露出国风标题）
+            window.scrollTo(0, 0);
+            setTimeout(function () { window.scrollTo(0, 0); }, 50);
+        });
     </script>
 </body>
 </html>
-</html>
-    
