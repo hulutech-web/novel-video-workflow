@@ -268,6 +268,8 @@ go run ./cmd/pipeline -chapter input/幽灵客栈/chapter_02 -force
 
 访问 <http://localhost:8080>，页签包括：
 
+![Web 控制台界面预览](assets/screenshot-dashboard.jpg)
+
 - **仪表板**：依赖服务健康检查（LM Studio / Ming-Image / IndexTTS / 参考音频）、可处理章节数、成片记录统计、运行中任务、最近任务、快捷入口（30s 自动刷新）
 - **新工作流**：章节选择、输出目录、图片尺寸、镜头数、风格提示、起止阶段、强制重做、跳过数据库；实时进度条、7 阶段状态卡片、镜头缩略图与音频试听、实时日志、结果卡片（复制路径 / 重新导入剪映）
 - **成片记录**：读取数据库，按 `项目 → 章节 → 镜头` 展示缩略图、配音、提示词、时长、seed，可对章节一键「重新导入剪映」
@@ -369,7 +371,7 @@ scripts/                随仓库分发的辅助脚本：
   sdserver/start-sdserver.sh    启动 sd-server（默认 127.0.0.1:1235）
   index_tts/batch_synth_v25.py  IndexTTS 2.5 JSONL 批量合成脚本（驱动 infer_v2_5）
 templates/              Web 控制台（index.html + css/main.css + js/*.js）
-assets/                 参考音频、二维码、青绿主题背景 bg-qinglv.jpg
+assets/                 参考音频、二维码、青绿主题背景 bg-qinglv.jpg、界面预览 screenshot-dashboard.jpg
 input/                  小说章节输入
 output/                 流水线输出（不入库）
 docs/NEW_WORKFLOW_PLAN.md  新工作流设计与改动记录
